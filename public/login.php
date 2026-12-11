@@ -2,9 +2,13 @@
 if (!defined('APP_ROUTED')) { http_response_code(404); exit('Not found'); }
 require_once __DIR__.'/../src/bootstrap.php'; startAdmin(); header('Cache-Control: no-store');
 if(!empty($_SESSION['admin'])) {header('Location: '.backoffice());exit;}
-$error='';
+$error=(string)($_SESSION['login_error']??'');unset($_SESSION['login_error']);
 if($_SERVER['REQUEST_METHOD']==='POST') {
-    csrf();
+    $postedCsrf=$_POST['csrf']??'';
+    if(!is_string($postedCsrf)||!hash_equals($_SESSION['csrf'],$postedCsrf)) {
+        $_SESSION['login_error']='登录页面已失效，请重新输入密码后登录。';
+        header('Location: '.backoffice(),true,303);exit;
+    }
     if(!rate('login:'.clientInfo()['ip'],8,900)) $error='尝试次数过多，请 15 分钟后再试。';
     else {
         $s=db()->prepare('SELECT password FROM admins WHERE username=?'); $s->execute([$_POST['username']??'']); $hash=$s->fetchColumn();
