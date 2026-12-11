@@ -12,7 +12,7 @@ PHP 8.1+，pdo_sqlite、openssl、mbstring。站点根目录必须指向 `public
 ## 数据保护
 `var/app.sqlite`、`var/key`、会话、日志、初始密码与 `config/local.php` 不进 Git。升级仅更新代码，不能覆盖或清空运行数据。数据库与密钥需一起安全备份。每天通过计划任务执行 `php bin/maintain.php`。
 
-生产地域默认仅韩国，国家信息只信任来自官方 Cloudflare 网段的请求头。需要 Cloudflare IP Geolocation、HTTPS、真实运营主体与隐私邮箱；未完成发布前不接收正式咨询。后台与管理员预览不按国家阻断。
+生产地域默认仅韩国，国家信息只信任来自官方 Cloudflare 网段的请求头。需要 Cloudflare IP Geolocation 与 HTTPS。正式接收由页面配置 `enabled` 控制；运营主体及联系邮箱为空不再拦截表单。后台与管理员预览不按国家阻断。
 
 ## 检查
 `python3 tests/smoke.py`
@@ -26,3 +26,8 @@ Nginx 在该站点 server 块中包含 `config/nginx-routes.conf.example` 对应
 
 ## 排版维护
 后台仅提供页面预览，不再提供页面编辑或发布按钮。排版、定位、手机适配和上线步骤见 [排版修改说明](排版修改说明.md)。
+
+## 接收与访问统计
+正式接收开启后，合规字段校验通过的表单直接入库；显式暂停时返回 503 暂停提示。后台“访问数据”按 IP 去重，并在表单成功入库后标记“已填写”；后台及预览不计数，功能启用前的浏览不补算。
+
+回归检查：`python3 tests/visits.py`、`python3 tests/receiving.py`。两者都使用临时数据，不写正式库。

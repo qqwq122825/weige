@@ -190,7 +190,7 @@ function visitRows(int $days=7, string $state='', int $page=1): array {
 }
 
 function createLead(array $v): array {
-    $c = pageConfig(); if (!DEMO && (!$c['enabled'] || readiness($c))) fail('현재 상담 접수가 준비 중입니다.', 503);
+    $c = pageConfig(); if (!DEMO && !$c['enabled']) fail('현재 상담 접수가 일시 중지되어 있습니다.', 503);
     if (!validToken((string)($v['token'] ?? ''))) fail('페이지를 새로고침한 후 다시 시도해 주세요.', 403);
     if (!empty($v['company_website'])) fail('요청을 확인할 수 없습니다.', 422);
     $name = trim((string)($v['Name'] ?? '')); $age = filter_var($v['Age'] ?? '', FILTER_VALIDATE_INT); $phone = preg_replace('/[\s-]/', '', (string)($v['Phone2'] ?? ''));
