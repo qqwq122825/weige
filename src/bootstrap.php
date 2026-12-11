@@ -11,6 +11,11 @@ define('APP_KEY', file_get_contents(DATA . '/key'));
 $local = file_exists(ROOT . '/config/local.php') ? require ROOT . '/config/local.php' : [];
 define('APP_ENV', getenv('APP_ENV') ?: ($local['environment'] ?? 'local'));
 define('DEMO', APP_ENV !== 'production');
+$entry = getenv('APP_ADMIN_PATH') ?: ($local['backoffice_path'] ?? '/office');
+if (!preg_match('~^/[a-zA-Z0-9_-]{3,48}$~', $entry)) throw new RuntimeException('Invalid backoffice path');
+define('BACKOFFICE_PATH', $entry);
+function backoffice(string $suffix = ''): string { return BACKOFFICE_PATH . $suffix; }
+
 
 function db(): PDO {
     static $db;

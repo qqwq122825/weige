@@ -1,6 +1,7 @@
 <?php
-require __DIR__.'/../src/bootstrap.php'; startAdmin(); header('Cache-Control: no-store');
-if(!empty($_SESSION['admin'])) {header('Location: /admin.php');exit;}
+if (!defined('APP_ROUTED')) { http_response_code(404); exit('Not found'); }
+require_once __DIR__.'/../src/bootstrap.php'; startAdmin(); header('Cache-Control: no-store');
+if(!empty($_SESSION['admin'])) {header('Location: '.backoffice());exit;}
 $error='';
 if($_SERVER['REQUEST_METHOD']==='POST') {
     csrf();
@@ -8,7 +9,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
     else {
         $s=db()->prepare('SELECT password FROM admins WHERE username=?'); $s->execute([$_POST['username']??'']); $hash=$s->fetchColumn();
         if($hash && password_verify($_POST['password']??'', $hash)) {
-            session_regenerate_id(true); $_SESSION=['admin'=>$_POST['username'],'csrf'=>bin2hex(random_bytes(24)),'at'=>time()]; audit('login');header('Location: /admin.php');exit;
+            session_regenerate_id(true); $_SESSION=['admin'=>$_POST['username'],'csrf'=>bin2hex(random_bytes(24)),'at'=>time()]; audit('login');header('Location: '.backoffice());exit;
         } else $error='账号或密码不正确';
     }
 }

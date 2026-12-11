@@ -5,7 +5,7 @@ PHP + 原生 JavaScript + SQLite，单表单，中文线索管理后台。
 ## 运行
 PHP 8.1+，pdo_sqlite、openssl、mbstring。站点根目录必须指向 `public/`，不可公开项目根目录。
 
-本地：`APP_ENV=local php -S 127.0.0.1:18761 -t public`
+本地：`APP_ENV=local php -S 127.0.0.1:18761 -t public src/dev-router.php`
 
 生产：将 `config/local.example.php` 复制为 `config/local.php`。设置 PHP-FPM 用户可写私有 `var/` 目录。程序自动建表，无需 MySQL。首次管理员凭据在私有 `var/bootstrap-admin.json`，不要提交 Git。
 
@@ -18,3 +18,8 @@ PHP 8.1+，pdo_sqlite、openssl、mbstring。站点根目录必须指向 `public
 `python3 tests/smoke.py`
 
 仅使用两张非露骨参考图片；运营者仍须确认素材授权及适用隐私、广告要求。没有第三方表单追踪或审核规避机制。未经大流量压测。
+
+## 后台入口
+后台入口由私有 `config/local.php` 的 `backoffice_path` 设置，默认 `/office`。入口同时处理登录和工作台；预览为 `<入口>/preview`，管理 API 为 `<入口>/api`。旧 `admin.php`、`login.php`、`preview.php`、`api.php` 不再作为外部入口。前台地址仍为 `/`。更改地址不能代替账号验证。
+
+Nginx 在该站点 server 块中包含 `config/nginx-routes.conf.example` 对应的 try_files 规则。部署前检查是否已有 location /，避免重复。`config/local.php` 保持在公开目录之外，不提交 Git。

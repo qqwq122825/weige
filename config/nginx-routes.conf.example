@@ -1,0 +1,4 @@
+# Include inside this site's Nginx server block, after checking existing location rules.
+location / {
+    try_files $uri $uri/ /index.php?$query_string;
+}

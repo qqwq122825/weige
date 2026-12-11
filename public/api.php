@@ -1,5 +1,6 @@
 <?php
-require __DIR__.'/../src/bootstrap.php';
+if (!defined('APP_ROUTED')) { http_response_code(404); exit('Not found'); }
+require_once __DIR__.'/../src/bootstrap.php';
 try {
     $action=$_GET['action']??'';
     if(in_array($action,['form_token','submit'],true)) {

@@ -1,1 +1,1 @@
-<?php return ['environment' => 'production'];
+<?php return ['environment' => 'production', 'backoffice_path' => '/office'];
