@@ -24,7 +24,7 @@ try {
         $counts=db()->query("SELECT COUNT(*) total, SUM(CASE WHEN created_at >= date('now','+9 hours') THEN 1 ELSE 0 END) today, SUM(status='new') pending, SUM(status IN ('contacted','qualified')) contacted, SUM(is_demo) demo FROM leads WHERE deleted_at IS NULL")->fetch();
         $days=[];for($i=6;$i>=0;$i--){$d=date('Y-m-d',strtotime("-$i days"));$s=db()->prepare('SELECT COUNT(*) FROM leads WHERE created_at LIKE ? AND deleted_at IS NULL');$s->execute([$d.'%']);$days[]=['day'=>$d,'count'=>(int)$s->fetchColumn()];}
         $sources=db()->query("SELECT source,COUNT(*) count FROM leads WHERE deleted_at IS NULL GROUP BY source ORDER BY count DESC LIMIT 5")->fetchAll();
-        jsonOut(['ok'=>true,'counts'=>$counts,'days'=>$days,'sources'=>$sources,'published'=>pageConfig(),'draft'=>pageConfig(true),'policy'=>policyConfig(),'client'=>array_diff_key(clientInfo(),['ip'=>true]),'audit_count'=>(int)db()->query('SELECT COUNT(*) FROM audit')->fetchColumn()]);
+        jsonOut(['ok'=>true,'counts'=>$counts,'days'=>$days,'sources'=>$sources,'published'=>pageConfig(),'policy'=>policyConfig(),'client'=>array_diff_key(clientInfo(),['ip'=>true]),'audit_count'=>(int)db()->query('SELECT COUNT(*) FROM audit')->fetchColumn()]);
     }
     if($action==='leads'||$action==='export') {
         [$where,$args]=$filter();$s=db()->prepare('SELECT COUNT(*) FROM leads WHERE '.$where);$s->execute($args);$count=(int)$s->fetchColumn();
@@ -46,13 +46,6 @@ try {
         $p['notes']=mb_substr(trim((string)($v['notes']??$p['notes'])),0,2000);
         $deleted=$r['deleted_at'];if(isset($v['deleted']))$deleted=$v['deleted']?now():null;
         db()->prepare('UPDATE leads SET status=?,payload=?,updated_at=?,deleted_at=? WHERE id=?')->execute([$status,seal($p),now(),$deleted,$r['id']]);audit($deleted?'archive_lead':'update_lead',(string)$r['id']);jsonOut(['ok'=>true]);
-    }
-    if($action==='save_draft'&&$_SERVER['REQUEST_METHOD']==='POST'){
-        $v=body();$c=pageConfig(true);foreach(['brand'=>30,'eyebrow'=>70,'headline'=>120,'description'=>240,'form_title'=>80,'button'=>40,'operator'=>100,'contact'=>120] as $k=>$len){if(isset($v[$k]))$c[$k]=mb_substr(trim((string)$v[$k]),0,$len);}
-        if(isset($v['retention']))$c['retention']=max(1,min(90,(int)$v['retention']));putSetting('draft',$c);audit('save_draft');jsonOut(['ok'=>true,'draft'=>$c]);
-    }
-    if($action==='publish'&&$_SERVER['REQUEST_METHOD']==='POST'){
-        $c=pageConfig(true);$issues=readiness($c);if($issues)fail(implode('；',$issues),422);$c['enabled']=true;$c['version']=pageConfig()['version']+1;putSetting('published',$c);putSetting('draft',$c);audit('publish',(string)$c['version']);jsonOut(['ok'=>true,'published'=>$c]);
     }
     if($action==='policy'&&$_SERVER['REQUEST_METHOD']==='POST'){
         $v=body();$p=policyConfig();foreach(['enabled','korean_only','mobile_only'] as $k)$p[$k]=($v[$k]??false)===true;putSetting('policy',$p);audit('update_access_policy');jsonOut(['ok'=>true,'policy'=>$p]);

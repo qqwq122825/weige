@@ -23,3 +23,6 @@ PHP 8.1+，pdo_sqlite、openssl、mbstring。站点根目录必须指向 `public
 后台入口由私有 `config/local.php` 的 `backoffice_path` 设置，默认 `/office`。入口同时处理登录和工作台；预览为 `<入口>/preview`，管理 API 为 `<入口>/api`。旧 `admin.php`、`login.php`、`preview.php`、`api.php` 不再作为外部入口。前台地址仍为 `/`。更改地址不能代替账号验证。
 
 Nginx 在该站点 server 块中包含 `config/nginx-routes.conf.example` 对应的 try_files 规则。部署前检查是否已有 location /，避免重复。`config/local.php` 保持在公开目录之外，不提交 Git。
+
+## 排版维护
+后台仅提供页面预览，不再提供页面编辑或发布按钮。排版、定位、手机适配和上线步骤见 [排版修改说明](排版修改说明.md)。
