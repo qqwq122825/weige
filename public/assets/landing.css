@@ -95,3 +95,27 @@ dialog strong { display: block; color: #333; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* Reference comments: scoped layout, no source-site scripts or global overrides. */
+body.landing .reference-comments { max-width: 680px; margin: 0 auto; padding: 24px 20px 32px; border-top: 1px solid #eee; }
+body.landing .reference-comments__title { margin: 0 0 12px; color: #333; text-align: center; font-size: 26px; line-height: 1.5; }
+body.landing .reference-comments__notice { margin: 0 0 24px; color: #777; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+body.landing .reference-comments__list { display: grid; gap: 24px; }
+body.landing .reference-comment { min-width: 0; padding: 0 0 24px; border-bottom: 1px solid #ddd; }
+body.landing .reference-comment:last-child { border-bottom: 0; padding-bottom: 0; }
+body.landing .reference-comment__header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+body.landing .reference-comment__avatar { display: block; flex: 0 0 50px; width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #eee; }
+body.landing .reference-comment__name { margin: 0; color: #333; font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+body.landing .reference-comment__text { margin: 0 0 14px; color: #444; font-size: 18px; line-height: 1.8; overflow-wrap: anywhere; }
+body.landing .reference-comment__images { display: flex; flex-wrap: wrap; gap: 10px; }
+body.landing .reference-comment__image-link { display: block; width: 50%; max-width: 320px; min-width: 0; }
+body.landing .reference-comment__photo { display: block; width: 100%; height: auto; background: #fafafa; }
+body.landing .reference-comment__time { margin: 12px 0 0; color: #888; font-size: 14px; line-height: 1.5; }
+@media (max-width: 600px) {
+  body.landing .reference-comments { padding: 22px 14px 28px; }
+  body.landing .reference-comments__title { font-size: 24px; }
+  body.landing .reference-comments__notice { font-size: 13px; }
+  body.landing .reference-comment__name { font-size: 17px; }
+  body.landing .reference-comment__text { font-size: 17px; }
+  body.landing .reference-comment__time { font-size: 13px; }
+}
