@@ -27,16 +27,16 @@ try:
   print(json.dumps({'visits_api_status':status,'dashboard_has_traffic':'traffic' in dash,'has_filled_label':'已填写' in (root/'public/assets/admin.js').read_text()},ensure_ascii=False,sort_keys=True));sys.exit(0)
  check(status==200,'authenticated visitor API available');summary=d['summary'];check(summary['counts']['total_views']==2 and summary['counts']['unique_ips']==1,'two page loads count 2 views and 1 independent IP');check(summary['counts']['filled_ips']==0,'new visitor starts unfilled')
  req('/office-test/preview');req('/office-test/preview');req('/office-test');req('/assets/landing.css');req('/api?action=form_token');req('/',method='HEAD');req('/',headers={'Sec-Purpose':'prefetch'});api('dashboard')
- check(api('visits')[1]['summary']['counts']['total_views']==2,'admin, preview, assets, token, HEAD and prefetch excluded')
+ check(api('visits')[1]['summary']['counts']['total_views']==4,'HEAD and prefetch included; admin, preview, assets and token excluded')
  req('/',headers={'CF-Connecting-IP':'203.0.113.99','CF-IPCountry':'KR'})
  d=api('visits')[1];check(d['summary']['counts']['unique_ips']==1 and d['items'][0]['ip']=='127.0.*.*','untrusted CF IP spoof does not change visitor identity')
  token=json.loads(req('/api?action=form_token')[1])['token'];payload={'Name':'VISIT_TEST','Age':37,'Phone2':'01000008888','consent':True,'sensitive_consent':False,'symptoms':[],'request_id':str(uuid.uuid4()),'token':token,'utm_source':'test'}
  code,_=req('/api?action=submit',dict(payload,consent=False),{'Origin':base});check(code==422 and api('visits')[1]['summary']['counts']['filled_ips']==0,'invalid form does not mark filled')
  check(req('/api?action=submit',payload,{'Origin':base})[0]==200,'valid form succeeds');check(req('/api?action=submit',payload,{'Origin':base})[0]==200,'idempotent form retry succeeds')
- d=api('visits')[1];check(d['items'][0]['state']=='filled' and d['items'][0]['filled']==1 and d['summary']['counts']['filled_ips']==1,'successful form marks IP 已填写 exactly once');check(d['summary']['counts']['total_views']==3,'form posts do not inflate page views')
+ d=api('visits')[1];check(d['items'][0]['state']=='filled' and d['items'][0]['filled']==1 and d['summary']['counts']['filled_ips']==1,'successful form marks IP 已填写 exactly once');check(d['summary']['counts']['total_views']==5,'form posts do not inflate page views')
  for ip in ['198.51.100.20','198.51.100.20','2001:db8::2','2001:0db8:0:0:0:0:0:2']:
   php('recordVisit(false,json_decode('+json.dumps(json.dumps({'ip':ip,'country':'KR','language':'ko','device':'mobile','browser':'Chrome'}))+',true),"fixture");')
- d=api('visits')[1];check(d['summary']['counts']['total_views']==7 and d['count']==3,'separate IPs counted; equivalent IPv6 spellings deduplicated');check(api('visits&state=filled')[1]['count']==1 and api('visits&state=unfilled')[1]['count']==2,'filled and unfilled state filters match actual submits');check(d['summary']['fill_rate']==33.3,'filled-IP conversion rate uses IP deduplication')
+ d=api('visits')[1];check(d['summary']['counts']['total_views']==9 and d['count']==3,'separate IPs counted; equivalent IPv6 spellings deduplicated');check(api('visits&state=filled')[1]['count']==1 and api('visits&state=unfilled')[1]['count']==2,'filled and unfilled state filters match actual submits');check(d['summary']['fill_rate']==33.3,'filled-IP conversion rate uses IP deduplication')
  for ip,days in [('192.0.2.99',20),('192.0.2.100',40)]:
   info=json.dumps({'ip':ip,'country':'KR','language':'ko','device':'mobile','browser':'Chrome'})
   php('recordVisit(false,json_decode('+json.dumps(info)+',true),"aged");$h=fingerprint("visit-ip:".inet_ntop(inet_pton('+json.dumps(ip)+')));$d=date("Y-m-d",strtotime("-'+str(days)+' days"));db()->prepare("UPDATE visit_stats SET day=?,first_seen=?,last_seen=? WHERE visitor_hash=?")->execute([$d,$d." 01:00:00",$d." 01:00:00",$h]);')
@@ -44,7 +44,7 @@ try:
  raw=b''.join(p.read_bytes() for p in data.glob('app.sqlite*'));check(all(ip not in raw for ip in [b'127.0.0.1',b'198.51.100.20',b'2001:db8::2',b'203.0.113.99']),'database has keyed IP hashes and masks, not full raw IP addresses')
  r=subprocess.run(['php',str(root/'bin/maintain.php')],env=env,capture_output=True,text=True);check(r.returncode==0 and r.stdout=='purged_leads=0\n','retention command remains compatible');check(php('echo db()->query("SELECT COUNT(*) FROM visit_stats WHERE day<date(\'now\',\'-30 days\')")->fetchColumn();')=='0','expired IP aggregates purged without removing recent records')
  dash=api('dashboard')[1];check(dash['traffic']['counts']['unique_ips']==3,'overview dashboard includes the same visitor summary');check('已下载' not in (root/'public/assets/admin.js').read_text() and '已填写' in (root/'public/assets/admin.js').read_text(),'user-backend status is 已填写, not 已下载')
- print('PASS visitor HTTP checks='+str(n));print(json.dumps({'views':7,'unique_ips':3,'filled_ips':1,'filled_submissions':1,'fill_rate':33.3,'raw_ip_storage':False},ensure_ascii=False,sort_keys=True))
+ print('PASS visitor HTTP checks='+str(n));print(json.dumps({'views':9,'unique_ips':3,'filled_ips':1,'filled_submissions':1,'fill_rate':33.3,'raw_ip_storage':False},ensure_ascii=False,sort_keys=True))
 finally:
  server.terminate();server.wait(timeout=5);log.seek(0);errors=log.read().decode();log.close()
  if 'Fatal error' in errors or 'ONCARE:' in errors or 'VISIT_STATS:' in errors:print('SERVER ERRORS:\n'+errors)

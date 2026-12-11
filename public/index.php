@@ -17,10 +17,12 @@ if (($path === '/api' && $publicAction) || ($path === backoffice('/api') && !$pu
     require __DIR__.'/api.php'; exit;
 }
 if ($path !== '/') { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Not found'; exit; }
-accessGate();
-header('Cache-Control: private, no-store');
-if(($_SERVER['REQUEST_METHOD']??'GET')==='GET' && !str_contains(strtolower(($_SERVER['HTTP_SEC_PURPOSE']??'').' '.($_SERVER['HTTP_PURPOSE']??'')),'prefetch')) {
+// Record origin arrivals BEFORE geography/device rules redirect the visitor.
+// Include ad scanners and prefetch/HEAD; these are requests, not verified people.
+if(in_array($_SERVER['REQUEST_METHOD']??'GET',['GET','HEAD'],true)) {
     try { recordVisit(); } catch(Throwable $e) { error_log('VISIT_STATS: collection unavailable'); }
 }
+accessGate();
+header('Cache-Control: private, no-store');
 $config=pageConfig(); $preview=false;
 require ROOT.'/src/landing.php';
