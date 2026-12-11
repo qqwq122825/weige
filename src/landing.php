@@ -100,8 +100,8 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">섹스 전에 한 알을 먹었는데 10초 정도 지났고 효력 Been 발생했습니다。 쓰기 되게 좋네요, 완전 호평</p>
 <div class="reference-comment__images">
-<a class="reference-comment__image-link" href="https://cdn1.daisies.top/202605162/企业微信截图_20240814151513-96594644254588940.png" target="_blank" rel="noopener noreferrer" aria-label="댓글 사진 크게 보기">
-<img class="reference-comment__photo" src="https://cdn1.daisies.top/202605162/企业微信截图_20240814151513-96594644254588940.png" alt="댓글 첨부 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+<a class="reference-comment__image-link reference-comment__image-link--unavailable" href="https://cdn1.daisies.top/202605162/企业微信截图_20240814151513-96594644254588940.png" target="_blank" rel="noopener noreferrer" data-unavailable="1" aria-label="원본 이미지 주소 · 이미지 교체 필요">
+<span class="reference-comment__image-placeholder">원본 이미지를 불러올 수 없습니다.<small>이미지 교체 필요</small></span>
 </a>
 </div>
 <p class="reference-comment__time">1 시간 전</p>
@@ -191,8 +191,8 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">복용 후 효과操作系统 뚜렷해졌고 시간과 경도操作系统향상되었습니다。 여보는 나의 활약에 매우 만족합니다。</p>
 <div class="reference-comment__images">
-<a class="reference-comment__image-link" href="https://cdn1.daisies.top/202605162/f4b48084b6a24fb69fc78cc88c8c57ad (1)-96594794075127820.jpg" target="_blank" rel="noopener noreferrer" aria-label="댓글 사진 크게 보기">
-<img class="reference-comment__photo" src="https://cdn1.daisies.top/202605162/f4b48084b6a24fb69fc78cc88c8c57ad (1)-96594794075127820.jpg" alt="댓글 첨부 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+<a class="reference-comment__image-link reference-comment__image-link--unavailable" href="https://cdn1.daisies.top/202605162/f4b48084b6a24fb69fc78cc88c8c57ad (1)-96594794075127820.jpg" target="_blank" rel="noopener noreferrer" data-unavailable="1" aria-label="원본 이미지 주소 · 이미지 교체 필요">
+<span class="reference-comment__image-placeholder">원본 이미지를 불러올 수 없습니다.<small>이미지 교체 필요</small></span>
 </a>
 </div>
 <p class="reference-comment__time">1 일 전</p>

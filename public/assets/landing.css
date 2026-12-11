@@ -119,3 +119,8 @@ body.landing .reference-comment__time { margin: 12px 0 0; color: #888; font-size
   body.landing .reference-comment__text { font-size: 17px; }
   body.landing .reference-comment__time { font-size: 13px; }
 }
+
+/* Two supplied photo URLs return HTTP 404: preserve their links without broken-image icons. */
+body.landing .reference-comment__image-link--unavailable { text-decoration: none; }
+body.landing .reference-comment__image-placeholder { display: flex; min-height: 120px; padding: 16px 12px; flex-direction: column; justify-content: center; gap: 6px; border: 1px dashed #ccc; background: #f7f7f7; color: #777; text-align: center; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+body.landing .reference-comment__image-placeholder small { display: block; font-size: 12px; color: #999; }
