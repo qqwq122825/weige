@@ -7,3 +7,6 @@ body{font-size:17px}.nav-item{font-size:17px}.panel-head h2{font-size:19px}.page
 
 /* First-party IP traffic summary and read-only visitor table. */
 .traffic-note{font-size:14px;line-height:1.7;margin:-8px 0 24px}.visit-small{display:block;font-size:13px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}#visit-filters label{display:flex;align-items:center;gap:8px;font-size:15px}.traffic-metrics .metric-value{font-variant-numeric:tabular-nums}@media(max-width:600px){#visit-filters label{width:100%;justify-content:space-between}}
+
+/* Reference-style visitor identity and device labels, keeping current theme. */
+#visit-table table{min-width:920px}#visit-table td{vertical-align:top}#visit-table .visit-ip{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;display:block;max-width:310px}#visit-table td:nth-child(3){min-width:180px;line-height:1.6}

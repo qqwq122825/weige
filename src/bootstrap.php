@@ -34,6 +34,17 @@ function db(): PDO {
         CREATE INDEX IF NOT EXISTS visit_stats_day ON visit_stats(day,last_seen);
         CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, target TEXT NOT NULL, created_at TEXT NOT NULL);");
+    // Additive, idempotent migration: older masked rows remain valid and unchanged.
+    $visitColumns=['ip_encrypted','region','city','os'];
+    $existing=array_column($db->query('PRAGMA table_info(visit_stats)')->fetchAll(),'name');
+    if(array_diff($visitColumns,$existing)) {
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            $existing=array_column($db->query('PRAGMA table_info(visit_stats)')->fetchAll(),'name');
+            foreach($visitColumns as $column)if(!in_array($column,$existing,true))$db->exec("ALTER TABLE visit_stats ADD COLUMN $column TEXT NOT NULL DEFAULT ''");
+            $db->exec('COMMIT');
+        } catch(Throwable $e) { $db->exec('ROLLBACK');throw $e; }
+    }
     if ((int)$db->query('SELECT COUNT(*) FROM admins')->fetchColumn() === 0) {
         $pass = bin2hex(random_bytes(10));
         $db->prepare('INSERT INTO admins VALUES (?,?)')->execute(['admin', password_hash($pass, PASSWORD_DEFAULT)]);
@@ -108,6 +119,11 @@ function trustedCloudflare(?array $server = null): bool {
     foreach ($ranges as $range) if (inCidr($peer, $range)) return true;
     return false;
 }
+// Location data is read only from the trusted CDN peer; never use third-party IP queries.
+function visitGeoLabel(string $value): string {
+    $value=rawurldecode($value);
+    return !mb_check_encoding($value,'UTF-8') || mb_strlen($value)>160 || preg_match('/[<>\x00-\x1f\x7f]/u',$value) ? '' : trim($value);
+}
 function clientInfo(?array $server = null): array {
     $server ??= $_SERVER; $trusted = trustedCloudflare($server);
     $ip = $trusted ? ($server['HTTP_CF_CONNECTING_IP'] ?? '') : ($server['REMOTE_ADDR'] ?? '');
@@ -122,7 +138,11 @@ function clientInfo(?array $server = null): array {
     $language = ($choices[0]['q'] ?? 0) > 0 ? $choices[0]['lang'] : 'unknown';
     $device = preg_match('/Mobile|Android|iPhone|iPod/i', $ua) ? 'mobile' : (preg_match('/iPad|Tablet/i',$ua) ? 'tablet' : 'desktop');
     $browser = preg_match('/SamsungBrowser/i',$ua) ? 'Samsung' : (preg_match('/Edg/i',$ua) ? 'Edge' : (preg_match('/Chrome|CriOS/i',$ua) ? 'Chrome' : (preg_match('/Firefox|FxiOS/i',$ua) ? 'Firefox' : (preg_match('/Safari/i',$ua) ? 'Safari' : 'Other'))));
-    return compact('ip','country','language','device','browser','trusted');
+    $geoTrusted=$trusted && filter_var($server['HTTP_CF_CONNECTING_IP']??'',FILTER_VALIDATE_IP);
+    $region=$geoTrusted?visitGeoLabel((string)($server['HTTP_CF_REGION']??'')):'';
+    $city=$geoTrusted?visitGeoLabel((string)($server['HTTP_CF_IPCITY']??'')):'';
+    $os=preg_match('/iPad/i',$ua)?'iPadOS':(preg_match('/iPhone|iPod/i',$ua)?'iOS':(preg_match('/Android/i',$ua)?'Android':(preg_match('/Windows/i',$ua)?'Windows':(preg_match('/Macintosh|Mac OS X/i',$ua)?'macOS':(preg_match('/CrOS/i',$ua)?'ChromeOS':(preg_match('/Linux/i',$ua)?'Linux':'未知'))))));
+    return compact('ip','country','language','device','browser','trusted','region','city','os');
 }
 function decision(array $info, array $policy): array {
     if (!$policy['enabled']) return ['allow' => true, 'reason' => '规则已关闭'];
@@ -153,7 +173,7 @@ function readiness(array $c): array {
     return $issues;
 }
 
-// First-party aggregate traffic only: keyed HMAC and masked IP, never the raw address.
+// First-party aggregate traffic: keyed HMAC for dedup; full IP encrypted at rest, admin-only decryption.
 function maskedVisitIp(string $ip): string {
     if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) { $p=explode('.', $ip); return $p[0].'.'.$p[1].'.*.*'; }
     $p=explode(':', inet_ntop(inet_pton($ip))); return implode(':',array_slice($p,0,3)).':*';
@@ -164,8 +184,8 @@ function recordVisit(bool $filled=false, ?array $info=null, ?string $source=null
     $ip=inet_ntop(inet_pton($ip)); $hash=fingerprint('visit-ip:'.$ip); $timestamp=now();
     $rawSource=$source??($_GET['utm_source']??'direct');if(!is_scalar($rawSource))$rawSource='direct';
     $source=mb_substr(preg_replace('/[\x00-\x1f<>]/u','',(string)$rawSource)??'',0,80) ?: 'direct';
-    $sql='INSERT INTO visit_stats(visitor_hash,day,ip_masked,country,language,device,browser,source,views,filled,first_seen,last_seen,is_demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(visitor_hash,day) DO UPDATE SET views=visit_stats.views+excluded.views, filled=visit_stats.filled+excluded.filled, last_seen=excluded.last_seen, country=excluded.country, language=excluded.language, device=excluded.device, browser=excluded.browser, source=excluded.source';
-    db()->prepare($sql)->execute([$hash,date('Y-m-d'),maskedVisitIp($ip),$info['country'],$info['language'],$info['device'],$info['browser'],$source,$filled?0:1,$filled?1:0,$timestamp,$timestamp,DEMO?1:0]);
+    $sql='INSERT INTO visit_stats(visitor_hash,day,ip_masked,country,language,device,browser,source,views,filled,first_seen,last_seen,is_demo,ip_encrypted,region,city,os) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(visitor_hash,day) DO UPDATE SET views=visit_stats.views+excluded.views, filled=visit_stats.filled+excluded.filled, last_seen=excluded.last_seen, country=excluded.country, language=excluded.language, device=excluded.device, browser=excluded.browser, source=excluded.source, ip_encrypted=excluded.ip_encrypted, region=excluded.region, city=excluded.city, os=excluded.os';
+    db()->prepare($sql)->execute([$hash,date('Y-m-d'),maskedVisitIp($ip),$info['country'],$info['language'],$info['device'],$info['browser'],$source,$filled?0:1,$filled?1:0,$timestamp,$timestamp,DEMO?1:0,seal(['ip'=>$ip]),visitGeoLabel((string)($info['region']??'')),visitGeoLabel((string)($info['city']??'')),(string)($info['os']??'未知')]);
 }
 function visitPeriod(int $days): array {
     $days=$days===30?30:7; return [$days,date('Y-m-d',strtotime('-'.($days-1).' days'))];
@@ -182,10 +202,15 @@ function visitSummary(int $days=7): array {
 function visitRows(int $days=7, string $state='', int $page=1): array {
     [$days,$start]=visitPeriod($days);$page=max(1,$page);$state=in_array($state,['filled','unfilled'],true)?$state:'';
     $having='SUM(views)>0'.($state==='filled'?' AND SUM(filled)>0':($state==='unfilled'?' AND SUM(filled)=0':''));
-    $group='SELECT visitor_hash,MAX(ip_masked) ip,MIN(first_seen) first_seen,MAX(last_seen) last_seen,SUM(views) views,SUM(filled) filled,GROUP_CONCAT(DISTINCT country) countries,GROUP_CONCAT(DISTINCT device) devices,GROUP_CONCAT(DISTINCT browser) browsers,GROUP_CONCAT(DISTINCT source) sources,MAX(is_demo) is_demo FROM visit_stats WHERE day>=? GROUP BY visitor_hash HAVING '.$having;
+    $group='SELECT visitor_hash,MAX(ip_masked) ip,MAX(ip_encrypted) ip_encrypted,GROUP_CONCAT(DISTINCT NULLIF(region,\'\')) regions,GROUP_CONCAT(DISTINCT NULLIF(city,\'\')) cities,GROUP_CONCAT(DISTINCT NULLIF(os,\'\')) oses,MIN(first_seen) first_seen,MAX(last_seen) last_seen,SUM(views) views,SUM(filled) filled,GROUP_CONCAT(DISTINCT country) countries,GROUP_CONCAT(DISTINCT device) devices,GROUP_CONCAT(DISTINCT browser) browsers,GROUP_CONCAT(DISTINCT source) sources,MAX(is_demo) is_demo FROM visit_stats WHERE day>=? GROUP BY visitor_hash HAVING '.$having;
     $q=db()->prepare('SELECT COUNT(*) FROM ('.$group.')');$q->execute([$start]);$total=(int)$q->fetchColumn();$pages=max(1,(int)ceil($total/20));$page=min($page,$pages);
     $q=db()->prepare($group.' ORDER BY last_seen DESC,visitor_hash LIMIT 20 OFFSET '.(($page-1)*20));$q->execute([$start]);$items=[];
-    foreach($q as $row){$row['id']=substr($row['visitor_hash'],0,10);unset($row['visitor_hash']);foreach(['views','filled','is_demo'] as $key)$row[$key]=(int)$row[$key];$row['state']=$row['filled']>0?'filled':'unfilled';$items[]=$row;}
+    foreach($q as $row){
+        $row['id']=substr($row['visitor_hash'],0,10);$row['ip_complete']=false;
+        if($row['ip_encrypted']!=='')try{$full=unseal($row['ip_encrypted'])['ip']??'';if(filter_var($full,FILTER_VALIDATE_IP)){$row['ip']=$full;$row['ip_complete']=true;}}catch(Throwable $e){error_log('VISIT_STATS: IP display unavailable');}
+        unset($row['visitor_hash'],$row['ip_encrypted']);
+        foreach(['views','filled','is_demo'] as $key)$row[$key]=(int)$row[$key];$row['state']=$row['filled']>0?'filled':'unfilled';$items[]=$row;
+    }
     return ['ok'=>true,'items'=>$items,'count'=>$total,'page'=>$page,'pages'=>$pages,'summary'=>visitSummary($days)];
 }
 

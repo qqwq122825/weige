@@ -50,7 +50,7 @@ try:
   rows={r['sources']:r for r in d['items']}
   assert rows['campaign-cn']['views']==2 and all(r['state']=='unfilled' for r in d['items'])
   assert rows['campaign-head']['views']==1 and rows['campaign-prefetch']['views']==1
-  assert all('192.0.2.' not in r['ip'] for r in d['items'])
+  assert all(r['ip'].startswith('192.0.2.') and r['ip_complete'] for r in d['items'])
   print('PASS all arrivals: denied/unknown/desktop/HEAD/prefetch recorded; repeats increment views, not unique IPs; source and unfilled status retained; routing unchanged')
 finally:
  server.terminate();server.wait(timeout=5);log.seek(0);errors=log.read().decode();log.close();shutil.rmtree(data)

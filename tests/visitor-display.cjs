@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync('public/assets/admin.js','utf8');
+const begin=src.indexOf('// Visitor display helpers:'),end=src.indexOf('// End visitor display helpers.');
+assert(begin>=0&&end>begin);const ctx=vm.createContext({Intl});vm.runInContext(src.slice(begin,end),ctx);
+const call=s=>vm.runInContext(s,ctx);
+assert.equal(call('visitCountry("KR")'),'韩国');assert.equal(call('visitCountry("JP")'),'日本');assert.equal(call('visitCountry("UNKNOWN")'),'未知');
+assert.equal(call('visitPlace({countries:"KR",regions:"Seoul",cities:"서울"})'),'韩国 · Seoul · 서울');
+assert.equal(call('visitDevice({devices:"mobile",oses:"Android",browsers:"Chrome"})'),'手机 / Android / Chrome');
+assert.equal(call('visitDevice({devices:"desktop",browsers:"Chrome"})'),'电脑 / Chrome');
+assert.equal(call('visitSource("direct,facebook")'),'直接访问 / facebook');
+assert.match(call('visitTime("2026-12-11 23:25:42")'),/22:25:42/);
+assert.equal(call('visitTime("broken")'),'—');
+for(const text of ['E(visitPlace(r))','E(visitDevice(r))','E(visitSource(r.sources))','E(visitTime(r.last_seen))','历史脱敏 IP','已填写','未填写'])assert(src.includes(text),text);
+assert(!src.includes('${E(r.countries)} · ${E(r.id)}'));
+console.log('PASS reference display: 韩国 / 日本 / 未知; 手机 / Android / Chrome; 直接访问; 23:25 KST -> 22:25 Beijing; historical masks; escaped renderers; 已填写 unchanged');

@@ -29,7 +29,7 @@ try:
  req('/office-test/preview');req('/office-test/preview');req('/office-test');req('/assets/landing.css');req('/api?action=form_token');req('/',method='HEAD');req('/',headers={'Sec-Purpose':'prefetch'});api('dashboard')
  check(api('visits')[1]['summary']['counts']['total_views']==4,'HEAD and prefetch included; admin, preview, assets and token excluded')
  req('/',headers={'CF-Connecting-IP':'203.0.113.99','CF-IPCountry':'KR'})
- d=api('visits')[1];check(d['summary']['counts']['unique_ips']==1 and d['items'][0]['ip']=='127.0.*.*','untrusted CF IP spoof does not change visitor identity')
+ d=api('visits')[1];check(d['summary']['counts']['unique_ips']==1 and d['items'][0]['ip']=='127.0.0.1','untrusted CF IP spoof does not change visitor identity')
  token=json.loads(req('/api?action=form_token')[1])['token'];payload={'Name':'VISIT_TEST','Age':37,'Phone2':'01000008888','consent':True,'sensitive_consent':False,'symptoms':[],'request_id':str(uuid.uuid4()),'token':token,'utm_source':'test'}
  code,_=req('/api?action=submit',dict(payload,consent=False),{'Origin':base});check(code==422 and api('visits')[1]['summary']['counts']['filled_ips']==0,'invalid form does not mark filled')
  check(req('/api?action=submit',payload,{'Origin':base})[0]==200,'valid form succeeds');check(req('/api?action=submit',payload,{'Origin':base})[0]==200,'idempotent form retry succeeds')
@@ -41,7 +41,7 @@ try:
   info=json.dumps({'ip':ip,'country':'KR','language':'ko','device':'mobile','browser':'Chrome'})
   php('recordVisit(false,json_decode('+json.dumps(info)+',true),"aged");$h=fingerprint("visit-ip:".inet_ntop(inet_pton('+json.dumps(ip)+')));$d=date("Y-m-d",strtotime("-'+str(days)+' days"));db()->prepare("UPDATE visit_stats SET day=?,first_seen=?,last_seen=? WHERE visitor_hash=?")->execute([$d,$d." 01:00:00",$d." 01:00:00",$h]);')
  check(api('visits&days=7')[1]['count']==3 and api('visits&days=30')[1]['count']==4,'7/30 day filters do not include out-of-period IPs');check(req('/api?action=visits')[0]==404,'public API cannot expose visitor data')
- raw=b''.join(p.read_bytes() for p in data.glob('app.sqlite*'));check(all(ip not in raw for ip in [b'127.0.0.1',b'198.51.100.20',b'2001:db8::2',b'203.0.113.99']),'database has keyed IP hashes and masks, not full raw IP addresses')
+ raw=b''.join(p.read_bytes() for p in data.glob('app.sqlite*'));check(all(ip not in raw for ip in [b'127.0.0.1',b'198.51.100.20',b'2001:db8::2',b'203.0.113.99']),'database has keyed IP hashes and encrypted IP, not plaintext addresses')
  r=subprocess.run(['php',str(root/'bin/maintain.php')],env=env,capture_output=True,text=True);check(r.returncode==0 and r.stdout=='purged_leads=0\n','retention command remains compatible');check(php('echo db()->query("SELECT COUNT(*) FROM visit_stats WHERE day<date(\'now\',\'-30 days\')")->fetchColumn();')=='0','expired IP aggregates purged without removing recent records')
  dash=api('dashboard')[1];check(dash['traffic']['counts']['unique_ips']==3,'overview dashboard includes the same visitor summary');check('已下载' not in (root/'public/assets/admin.js').read_text() and '已填写' in (root/'public/assets/admin.js').read_text(),'user-backend status is 已填写, not 已下载')
  print('PASS visitor HTTP checks='+str(n));print(json.dumps({'views':9,'unique_ips':3,'filled_ips':1,'filled_submissions':1,'fill_rate':33.3,'raw_ip_storage':False},ensure_ascii=False,sort_keys=True))
