@@ -1,0 +1,175 @@
+<?php
+declare(strict_types=1);
+
+const ROOT = __DIR__ . '/..';
+date_default_timezone_set('Asia/Seoul');
+umask(0077);
+define('DATA', getenv('APP_DATA_DIR') ?: ROOT . '/var');
+if (!is_dir(DATA)) mkdir(DATA, 0700, true);
+if (!file_exists(DATA . '/key')) file_put_contents(DATA . '/key', random_bytes(32), LOCK_EX);
+define('APP_KEY', file_get_contents(DATA . '/key'));
+$local = file_exists(ROOT . '/config/local.php') ? require ROOT . '/config/local.php' : [];
+define('APP_ENV', getenv('APP_ENV') ?: ($local['environment'] ?? 'local'));
+define('DEMO', APP_ENV !== 'production');
+
+function db(): PDO {
+    static $db;
+    if ($db) return $db;
+    $db = new PDO('sqlite:' . DATA . '/app.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;');
+    $db->exec("CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS admins (username TEXT PRIMARY KEY, password TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT UNIQUE NOT NULL, payload TEXT NOT NULL, phone_hash TEXT NOT NULL, name_hash TEXT NOT NULL, last4_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', source TEXT NOT NULL, campaign TEXT NOT NULL, country TEXT NOT NULL, language TEXT NOT NULL, device TEXT NOT NULL, browser TEXT NOT NULL, is_demo INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT);
+        CREATE INDEX IF NOT EXISTS lead_created ON leads(created_at);
+        CREATE INDEX IF NOT EXISTS lead_status ON leads(status,deleted_at);
+        CREATE INDEX IF NOT EXISTS lead_phone ON leads(phone_hash);
+        CREATE INDEX IF NOT EXISTS lead_name ON leads(name_hash);
+        CREATE INDEX IF NOT EXISTS lead_last4 ON leads(last4_hash);
+        CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, target TEXT NOT NULL, created_at TEXT NOT NULL);");
+    if ((int)$db->query('SELECT COUNT(*) FROM admins')->fetchColumn() === 0) {
+        $pass = bin2hex(random_bytes(10));
+        $db->prepare('INSERT INTO admins VALUES (?,?)')->execute(['admin', password_hash($pass, PASSWORD_DEFAULT)]);
+        file_put_contents(DATA . '/bootstrap-admin.json', json_encode(['username' => 'admin', 'password' => $pass], JSON_PRETTY_PRINT));
+    }
+    return $db;
+}
+function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function now(): string { return date('Y-m-d H:i:s'); }
+function seal(array $value): string {
+    $iv = random_bytes(12); $tag = '';
+    $cipher = openssl_encrypt(json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), 'aes-256-gcm', APP_KEY, OPENSSL_RAW_DATA, $iv, $tag);
+    if ($cipher === false) throw new RuntimeException('Encryption failed');
+    return base64_encode($iv . $tag . $cipher);
+}
+function unseal(string $value): array {
+    $raw = base64_decode($value, true);
+    if (!$raw || strlen($raw) < 29) throw new RuntimeException('Invalid encrypted record');
+    $plain = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', APP_KEY, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
+    if ($plain === false) throw new RuntimeException('Record authentication failed');
+    return json_decode($plain, true, 512, JSON_THROW_ON_ERROR);
+}
+function fingerprint(string $s): string { return hash_hmac('sha256', $s, APP_KEY); }
+function defaults(): array {
+    return ['brand' => 'ON:CARE', 'eyebrow' => 'PRIVATE MEN’S WELLNESS', 'headline' => "혼자 고민하지 말고,\n편하게 이야기하세요.", 'description' => '말하기 어려웠던 남성 건강 고민. 편한 시간에 상담을 요청하고, 필요한 정보를 차분히 확인하세요.', 'form_title' => '남성 건강 상담, 온라인 문의', 'button' => '제출 & 비용 문의', 'operator' => '', 'contact' => '', 'retention' => 30, 'enabled' => false, 'version' => 1];
+}
+function setting(string $key, $fallback = null) {
+    $s = db()->prepare('SELECT value FROM settings WHERE name=?'); $s->execute([$key]); $v = $s->fetchColumn();
+    return $v === false ? $fallback : json_decode($v, true);
+}
+function putSetting(string $key, $value): void { db()->prepare('INSERT INTO settings VALUES (?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value')->execute([$key, json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]); }
+function pageConfig(bool $draft = false): array { return array_merge(defaults(), setting($draft ? 'draft' : 'published', [])); }
+function policyConfig(): array { return array_merge(['enabled' => true, 'country' => 'KR', 'korean_only' => false, 'mobile_only' => false, 'redirect' => 'https://www.google.com/'], setting('policy', [])); }
+function audit(string $action, string $target = ''): void { db()->prepare('INSERT INTO audit(action,target,created_at) VALUES (?,?,?)')->execute([$action, $target, now()]); }
+function startAdmin(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    if (!is_dir(DATA . '/sessions')) mkdir(DATA . '/sessions', 0700);
+    session_save_path(DATA . '/sessions'); session_name('oncare_admin');
+    session_set_cookie_params(['httponly' => true, 'secure' => isHttps(), 'samesite' => 'Strict', 'path' => '/']); session_start();
+    if (!isset($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
+    if (isset($_SESSION['at']) && time() - $_SESSION['at'] > 3600) { $_SESSION = ['csrf' => bin2hex(random_bytes(24))]; }
+}
+function isHttps(): bool { return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (trustedCloudflare() && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'); }
+function requireAdmin(): void { startAdmin(); if (empty($_SESSION['admin'])) fail('请先登录管理后台', 401); $_SESSION['at'] = time(); }
+function csrf(): void { startAdmin(); if (!hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf'] ?? '')) fail('安全校验失败，请刷新页面', 403); }
+function securityHeaders(): void {
+    header('X-Content-Type-Options: nosniff'); header('X-Frame-Options: SAMEORIGIN'); header('Referrer-Policy: no-referrer');
+    header("Permissions-Policy: camera=(), microphone=(), geolocation=()");
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'self'; form-action 'self'; base-uri 'self'");
+}
+function jsonOut($value, int $status = 200): never { http_response_code($status); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); exit; }
+function fail(string $message, int $status = 400): never { jsonOut(['ok' => false, 'message' => $message], $status); }
+function body(): array {
+    if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 16384) fail('请求过大', 413);
+    $v = json_decode(file_get_contents('php://input'), true); if (!is_array($v)) fail('无效请求'); return $v;
+}
+function rate(string $name, int $max, int $seconds): bool {
+    $key = fingerprint($name); $expiry = time() + $seconds;
+    $s = db()->prepare('INSERT INTO limits(key,count,expires) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN expires<? THEN 1 ELSE count+1 END, expires=CASE WHEN expires<? THEN excluded.expires ELSE expires END RETURNING count');
+    $s->execute([$key, $expiry, time(), time()]); return (int)$s->fetchColumn() <= $max;
+}
+function inCidr(string $ip, string $cidr): bool {
+    [$net, $bits] = explode('/', $cidr); $a = @inet_pton($ip); $b = @inet_pton($net); if ($a === false || $b === false || strlen($a) !== strlen($b)) return false;
+    $bits = (int)$bits; if ($bits < 0 || $bits > strlen($a) * 8) return false;
+    $bytes = intdiv($bits, 8); $rest = $bits % 8;
+    return substr($a, 0, $bytes) === substr($b, 0, $bytes) && (!$rest || ((ord($a[$bytes]) ^ ord($b[$bytes])) & (255 << (8 - $rest))) === 0);
+}
+function trustedCloudflare(?array $server = null): bool {
+    $server ??= $_SERVER; $peer = $server['ONCARE_PROXY_PEER'] ?? $server['REMOTE_ADDR'] ?? '';
+    // ONCARE_PROXY_PEER may ONLY be a server/FastCGI parameter, never an HTTP header.
+    $ranges = json_decode(file_get_contents(ROOT . '/config/cloudflare-ranges.json'), true)['ranges'];
+    foreach ($ranges as $range) if (inCidr($peer, $range)) return true;
+    return false;
+}
+function clientInfo(?array $server = null): array {
+    $server ??= $_SERVER; $trusted = trustedCloudflare($server);
+    $ip = $trusted ? ($server['HTTP_CF_CONNECTING_IP'] ?? '') : ($server['REMOTE_ADDR'] ?? '');
+    if (!filter_var($ip, FILTER_VALIDATE_IP)) $ip = $server['REMOTE_ADDR'] ?? '';
+    $country = $trusted ? strtoupper($server['HTTP_CF_IPCOUNTRY'] ?? '') : '';
+    if (!preg_match('/^[A-Z]{2}$/', $country) || in_array($country, ['XX','T1'])) $country = 'UNKNOWN';
+    $ua = $server['HTTP_USER_AGENT'] ?? ''; $rawLanguage = $server['HTTP_ACCEPT_LANGUAGE'] ?? '';
+    $choices = []; foreach (explode(',', substr($rawLanguage, 0, 512)) as $part) {
+        if (preg_match('/^\s*([a-z]{2,3})(?:-[a-z0-9-]+)?(?:\s*;\s*q=([0-9.]+))?/i', $part, $m)) $choices[] = ['lang' => strtolower($m[1]), 'q' => isset($m[2]) ? (float)$m[2] : 1];
+    }
+    usort($choices, fn($a,$b) => $b['q'] <=> $a['q']);
+    $language = ($choices[0]['q'] ?? 0) > 0 ? $choices[0]['lang'] : 'unknown';
+    $device = preg_match('/Mobile|Android|iPhone|iPod/i', $ua) ? 'mobile' : (preg_match('/iPad|Tablet/i',$ua) ? 'tablet' : 'desktop');
+    $browser = preg_match('/SamsungBrowser/i',$ua) ? 'Samsung' : (preg_match('/Edg/i',$ua) ? 'Edge' : (preg_match('/Chrome|CriOS/i',$ua) ? 'Chrome' : (preg_match('/Firefox|FxiOS/i',$ua) ? 'Firefox' : (preg_match('/Safari/i',$ua) ? 'Safari' : 'Other'))));
+    return compact('ip','country','language','device','browser','trusted');
+}
+function decision(array $info, array $policy): array {
+    if (!$policy['enabled']) return ['allow' => true, 'reason' => '规则已关闭'];
+    if ($info['country'] === 'UNKNOWN') return ['allow' => false, 'reason' => '国家未知，按未放行处理'];
+    if ($info['country'] !== 'KR') return ['allow' => false, 'reason' => '非韩国来源'];
+    if ($policy['korean_only'] && $info['language'] !== 'ko') return ['allow' => false, 'reason' => '首选浏览器语言不是韩语'];
+    if ($policy['mobile_only'] && $info['device'] !== 'mobile') return ['allow' => false, 'reason' => '不是手机设备'];
+    return ['allow' => true, 'reason' => '符合当前访问规则'];
+}
+function accessGate(bool $api = false): void {
+    // Local development and authenticated /preview.php are explicitly separate from public delivery.
+    if (DEMO) return;
+    $d = decision(clientInfo(), policyConfig());
+    if (!$d['allow']) {
+        header('Cache-Control: private, no-store'); header('Referrer-Policy: no-referrer');
+        if ($api) jsonOut(['ok' => false, 'redirect' => 'https://www.google.com/'], 403);
+        header('Location: https://www.google.com/', true, 302); exit;
+    }
+}
+function formToken(): string { $v = time() . '.' . bin2hex(random_bytes(12)); return $v . '.' . hash_hmac('sha256', $v, APP_KEY); }
+function validToken(string $s): bool {
+    $p = explode('.', $s); return count($p) === 3 && ctype_digit($p[0]) && (int)$p[0] <= time() && time() - (int)$p[0] < 1800 && hash_equals(hash_hmac('sha256', $p[0] . '.' . $p[1], APP_KEY), $p[2]);
+}
+function readiness(array $c): array {
+    $issues = []; if (!trim($c['operator'])) $issues[] = '请填写实际运营主体';
+    if (!filter_var($c['contact'], FILTER_VALIDATE_EMAIL)) $issues[] = '请填写有效的隐私联系邮箱';
+    if ($c['retention'] < 1 || $c['retention'] > 90) $issues[] = '留存期限需在 1–90 天内';
+    return $issues;
+}
+function createLead(array $v): array {
+    $c = pageConfig(); if (!DEMO && (!$c['enabled'] || readiness($c))) fail('현재 상담 접수가 준비 중입니다.', 503);
+    if (!validToken((string)($v['token'] ?? ''))) fail('페이지를 새로고침한 후 다시 시도해 주세요.', 403);
+    if (!empty($v['company_website'])) fail('요청을 확인할 수 없습니다.', 422);
+    $name = trim((string)($v['Name'] ?? '')); $age = filter_var($v['Age'] ?? '', FILTER_VALIDATE_INT); $phone = preg_replace('/[\s-]/', '', (string)($v['Phone2'] ?? ''));
+    if (mb_strlen($name) < 1 || mb_strlen($name) > 30 || preg_match('/[<>\x00-\x1f]/u',$name)) fail('이름을 확인해 주세요.', 422);
+    if ($age === false || $age < 18 || $age > 99) fail('만 18세 이상만 신청할 수 있습니다.', 422);
+    if (!preg_match('/^010[0-9]{8}$/', $phone)) fail('010으로 시작하는 11자리 번호를 입력해 주세요.', 422);
+    if (($v['consent'] ?? false) !== true) fail('개인정보 수집·이용 동의가 필요합니다.', 422);
+    $symptoms = $v['symptoms'] ?? []; $allowed = ['erection','ejaculation','condition','size','urinary'];
+    if (!is_array($symptoms) || array_diff($symptoms,$allowed) || count($symptoms)>5) fail('상담 항목을 확인해 주세요.',422);
+    if ($symptoms && ($v['sensitive_consent'] ?? false) !== true) fail('건강 관련 항목에는 별도 동의가 필요합니다.',422);
+    $request = (string)($v['request_id'] ?? ''); if (!preg_match('/^[a-zA-Z0-9-]{16,64}$/',$request)) fail('요청 식별자가 올바르지 않습니다.',422);
+    $s = db()->prepare('SELECT id FROM leads WHERE request_id=?'); $s->execute([$request]); if ($s->fetchColumn()) return ['ok'=>true,'message'=>'접수가 완료되었습니다.'];
+    $info = clientInfo(); if (!rate('form:' . $info['ip'],10,600)) fail('잠시 후 다시 시도해 주세요.',429);
+    $utm = []; foreach (['utm_source','utm_medium','utm_campaign','utm_content','utm_term'] as $key) $utm[$key] = mb_substr(preg_replace('/[\x00-\x1f<>]/u','',(string)($v[$key] ?? '')),0,80);
+    $payload = ['name'=>$name,'age'=>$age,'phone'=>$phone,'symptoms'=>array_values(array_unique($symptoms)), 'notes'=>'', 'consent'=>true, 'sensitive_consent'=>($v['sensitive_consent']??false)===true, 'consent_version'=>$c['version'], 'retention_days'=>(int)$c['retention'], 'utm'=>$utm];
+    $sql = 'INSERT OR IGNORE INTO leads(request_id,payload,phone_hash,name_hash,last4_hash,source,campaign,country,language,device,browser,is_demo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+    db()->prepare($sql)->execute([$request,seal($payload),fingerprint($phone),fingerprint($name),fingerprint(substr($phone,-4)),$utm['utm_source']?:'direct',$utm['utm_campaign'],$info['country'],$info['language'],$info['device'],$info['browser'],DEMO?1:0,now(),now()]);
+    return ['ok'=>true,'message'=>'접수가 완료되었습니다.'];
+}
+function csrfMeta(): string { startAdmin(); return '<meta name="csrf-token" content="'.h($_SESSION['csrf']).'">'; }
+function icon(string $name): string {
+    $paths = ['grid'=>'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','users'=>'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 8v6 M17 11h6','edit'=>'M12 20H4V4h12 M14 10l6-6 3 3-6 6-4 1z','globe'=>'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M3 12h18 M12 3c5 5 5 13 0 18-5-5-5-13 0-18','eye'=>'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0','shield'=>'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6','check'=>'M5 12l4 4L19 6','logout'=>'M9 4H4v16h5 M13 8l4 4-4 4 M8 12h13','search'=>'M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16 M17 17l5 5','download'=>'M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4','phone'=>'M5 3h4l2 5-3 2c2 4 3 5 7 7l2-3 5 2v4c-1 4-8 2-13-3S1 4 5 3','clock'=>'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2','plus'=>'M12 4v16 M4 12h16'];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'.($paths[$name]??$paths['grid']).'"/></svg>';
+}
+securityHeaders();
+db();
