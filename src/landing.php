@@ -5,80 +5,75 @@ $displayHeadline = $config['headline'] === defaults()['headline'] ? $referenceHe
 $consultTitle = $config['form_title'] === defaults()['form_title'] ? "전문 남성 건강코칭, 온라인 무료상담" : $config['form_title'];
 $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 확인" : $config['button'];
 ?>
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="<?=h($config['description'])?>"><meta name="robots" content="<?=$preview||DEMO?'noindex,nofollow':'index,follow'?>"><title><?=h($config['brand'])?> · 남성 건강 상담</title><link rel="stylesheet" href="/assets/landing.css?v=<?=filemtime(ROOT.'/public/assets/landing.css')?>"><script defer src="/assets/landing.js?v=<?=filemtime(ROOT.'/public/assets/landing.js')?>"></script></head><body class="landing" data-preview="<?=$preview?'1':'0'?>" data-demo="<?=DEMO?'1':'0'?>">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="<?=h($config['description'])?>"><meta name="robots" content="<?=$preview||DEMO?'noindex,nofollow':'index,follow'?>"><title><?=h($displayHeadline)?></title><link rel="stylesheet" href="/assets/landing.css?v=<?=filemtime(ROOT.'/public/assets/landing.css')?>"><script defer src="/assets/landing.js?v=<?=filemtime(ROOT.'/public/assets/landing.js')?>"></script></head><body class="landing" data-preview="<?=$preview?'1':'0'?>" data-demo="<?=DEMO?'1':'0'?>">
 <?php if($preview||DEMO):?><div class="preview-banner"><?=$preview?'관리자 미리보기 · 이 화면에서는 접수되지 않습니다':'로컬 데모 · 실제 개인정보를 입력하지 마세요'?></div><?php endif;?>
 <main class="reference-page">
-<header class="page-header"><a href="#"><?=h($config['brand'])?></a><span>남성 건강 상담 안내 · 만 18세 이상</span></header>
 <!-- 图片暂时使用参考页外链；后续改为 /assets/reference/ 下的本地路径即可。 -->
 <section class="reference-gallery" aria-label="상담 안내">
-<img class="reference-image" src="https://cdn.daisies.top/images/2026/06/23/1-112202070680928268 (3).gif" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer">
-<img class="reference-image" src="https://cdn.daisies.top/images/2026/11/17/11月17日.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/1-3415820.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+<img class="reference-image" src="https://cdn.daisies.top/images/2026/06/23/1-112202070680928268 (3).gif" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer"><br>
+<img class="reference-image" src="https://cdn.daisies.top/images/2026/11/17/11月17日.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><br><br>
+<img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/1-3415820.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><br><br>
 <img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/03(1).jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 </section>
-<section class="intro">
-<h1><?=nl2br(h($displayHeadline))?></h1>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291553262164.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--red reference-statement--warning">사이즈가 커서 넣지 못할 수 있으니 과하게 사용하지 마십시오.</p>
-<p class="reference-statement">병당 60정[회 1정 복용, 5분 전 사용]</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291554056092.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+<section class="intro detail-tab">
+<h1 class="reference-headline" style="text-align: center;"><span style="color: #c00000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b><?=nl2br(h($displayHeadline))?></b></span></span></h1>
+<p><img class="reference-image" src="https://cdn.daisies.top/202605061/291553262164.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #ff0000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 13px; text-wrap-mode: wrap;"><b>사이즈가 커서 넣지 못할 수 있으니 과하게 사용하지 마십시오.</b></span></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #555555; font-family: Arial Helvetica sans-serif;"><span style="font-size: 23px; text-wrap-mode: wrap;"><b>병당 60정[회 1정 복용, 5분 전 사용]</b></span></span></p>
+<p><img class="reference-image" src="https://cdn.daisies.top/202605061/291554056092.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span style="color: #ff0000; font-family: Microsoft Yahei, Helvetica Neue, Helvetica, Arial, serif;"><span style="background-color: #e03e2d;"><b style="font-size: 24px; background-color: #e03e2d;"></b></span><span style="font-size: 24px;"><span style="background-color: #e03e2d;"><b style="color: #ffff00; font-family: Helvetica, Arial, sans-serif;"></b></span><b></b></span></span></p>
 </section>
 <?php $position='top';require __DIR__.'/consult-form.php';?>
-<!-- 正文按参考源码顺序排列；不复制下方第二份表单及第三方脚本；参考评论在正文后独立展示。 -->
-<section class="article-section reference-copy" aria-label="상세 안내">
-<img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语 (3).jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--red">먹기 전에 아내가 너무 작게 웃었습니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291555322500.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--red">그거 먹고 아내가 무서워 죽겠어요.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291557549200.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--red">음경이 굵어지고 단단해지며 아내의 사랑액이 뿜어져 나옵니다.</p>
-<p class="reference-statement reference-statement--highlight">즉각적인 발기 전방위 강화</p>
-<p class="reference-statement reference-statement--highlight">[나이와 체질에 상관없이 사후 부작용 없음]</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291558582101.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291559062570.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291559508102.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<img class="reference-image" src="https://cdn1.daisies.top/202605162/17-95711706856030220.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--blue">점점 더 많은 사람들이, 점점 더 많은 사람들이, 아내는 곧 울음을 터뜨릴 것입니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291600541950.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--blue">강해지고 나면 아내가 떨립니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291601083546.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--blue">1정 5분 이내에 바로 발기가 됩니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语19.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement">영신독가의 빠른 흡수 완화 기술이다.</p>
-<p class="reference-statement">72시간 이내에 5분 동안 빠르게 흡수됩니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291602488468.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--red">72시간 이내에 언제든지 발기가 가능합니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291603088130.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--blue">작별 인사를 한 번 하고 저녁에만 일곱 번 합니다.수천 건의 임상실험 인증을 거쳤습니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291603257818.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--highlight">수천 건의 임상실험 인증을 거쳤습니다.</p>
-<img class="reference-image" src="https://cdn1.daisies.top/202605162/3-95705849191727116.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--red">3분 느낌, 5분 굵어짐.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291604007243.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<img class="reference-image" src="https://cdn1.daisies.top/202605162/5(1)-180655464831254540.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--red">20센티 굵기의 2차 성장</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291604417012.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--red">매번 최후에 도달하며, 사정 후 즉시 다시 발기합니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291605121440.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--highlight">이것은 황금 배합법의 특허입니다.</p>
-<p class="reference-statement reference-statement--red">[그린건강은 다른 호르몬이 없는 약물 연합사용]</p>
-<img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语 2.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--blue"><br>부작용 없이 <br>85세에도 18cm까지 회복됩니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291606295833.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--blue">지연 시간은 60분입니다.</p>
-<p class="reference-statement reference-statement--blue">여자들의 사랑이 폭발할 정도로 격정적인 장기전</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291607482023.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--highlight">4대 축 전면 강화</p>
-<img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/01(1).jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--blue">하룻밤 사이에 음경의 전방위적인 강화가 가능하므로 걱정할 필요가 없습니다.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291608224652.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<p class="reference-statement reference-statement--blue">구멍이 꽉 찰 것 같다는 아내의 칭찬.</p>
-<img class="reference-image" src="https://cdn.daisies.top/202605061/291608422796.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+<section class="article-section reference-copy detail-tab" aria-label="상세 안내">
+<p><img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语 (3).jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p class="reference-statement" style="text-align: center;"><span style="color: #c00000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>먹기 전에 아내가 너무 작게 웃었습니다.</b></span></span></p>
+<p><img class="reference-image" src="https://cdn.daisies.top/202605061/291555322500.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; text-align: center;"><span style="color: #c00000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>그거 먹고 아내가 무서워 죽겠어요.</b></span></span></p>
+<p><img class="reference-image" src="https://cdn.daisies.top/202605061/291557549200.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p class="reference-statement" style="text-align: center;"><span style="color: #c00000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>음경이 굵어지고 단단해지며 아내의 사랑액이 뿜어져 나옵니다.</b></span></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; text-align: center;"><span style="color: #000000; background-color: #3598db;"><span style="color: #ffff00; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px; background-color: #3598db;"><b>즉각적인 발기 전방위 강화</b></span></span></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; text-align: center;"><span style="color: #000000; background-color: #3598db;"><span style="color: #ffff00; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px; background-color: #3598db;"><b>[나이와 체질에 상관없이 사후 부작용 없음]</b></span></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291558582101.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291559062570.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><strong><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px; color: rgb(255 0 0);"><img class="reference-image" src="https://cdn.daisies.top/202605061/291559508102.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></p>
+<p class="reference-statement" style="text-align: center;"><img class="reference-image" src="https://cdn1.daisies.top/202605162/17-95711706856030220.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span style="text-align: -webkit-match-parent; font-size: 24px;"><span style="color: #4f81bd; font-family: Arial Helvetica sans-serif;"><b>점점 더 많은 사람들이, 점점 더 많은 사람들이, 아내는 곧 울음을 터뜨릴 것입니다.</b></span></span></p>
+<p><strong><span style="background-color: rgb(255 255 255); color: rgb(79 129 189); font-family: Arial Helvetica sans-serif; font-size: 24px; text-align: center;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291600541950.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></p>
+<p class="reference-statement" style="text-align: center;"><span style="color: #4f81bd; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>강해지고 나면 아내가 떨립니다.</b></span></span></p>
+<p><strong><span style="background-color: rgb(255 255 255); color: rgb(79 129 189); font-family: Arial Helvetica sans-serif; font-size: 24px; text-align: center;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291601083546.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></p>
+<p class="reference-statement" style="text-align: center;"><span style="color: #3598db; font-size: 24px;"><strong>1정 5분 이내에 바로 발기가 됩니다.</strong></span></p>
+<p style="text-align: center;"><strong><span style="background-color: rgb(255 255 255); color: rgb(79 129 189); font-family: Arial Helvetica sans-serif; font-size: 24px; text-align: center;"><img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语19.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #555555; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>영신독가의 빠른 흡수 완화 기술이다.</b></span></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #555555; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>72시간 이내에 5분 동안 빠르게 흡수됩니다.</b></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><strong><span style="margin: 0px; font-size: 24px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291602488468.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #ff0000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>72시간 이내에 언제든지 발기가 가능합니다.</b></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><strong><span style="margin: 0px; font-size: 24px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291603088130.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #0070c0; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>작별 인사를 한 번 하고 저녁에만 일곱 번 합니다.수천 건의 임상실험 인증을 거쳤습니다.</b></span></span><span style="text-align: -webkit-match-parent; font-size: 24px;"><span style="color: #0070c0; font-family: Arial Helvetica sans-serif;"><b></b></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><strong><span style="margin: 0px; font-size: 24px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291603257818.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #3598db; background-color: #3598db;"><span style="color: #ffff00; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px; background-color: #3598db;"><b>수천 건의 임상실험 인증을 거쳤습니다.</b></span></span></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="margin: 0px; font-size: 24px;"><span style="color: #555555; font-family: &#x27;Arial Helvetica sans-serif&#x27;; font-size: 24px; text-wrap-mode: wrap;"><b><img class="reference-image" src="https://cdn1.daisies.top/202605162/3-95705849191727116.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></b></span><span style="text-align: -webkit-match-parent; font-size: 24px;"><span style="color: #c00000; font-family: Arial Helvetica sans-serif;"><b>3분 느낌, 5분 굵어짐.</b></span></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><strong><span style="margin: 0px; font-size: 24px;"><span style="margin: 0px; font-family: Arial Helvetica sans-serif; font-size: 24px; text-align: center; text-wrap-mode: wrap; background-color: rgb(255 255 255); color: rgb(192 0 0);"><img class="reference-image" src="https://cdn.daisies.top/202605061/291604007243.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></span></strong></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><strong><span style="margin: 0px; font-size: 24px;"><span style="margin: 0px; font-family: Arial Helvetica sans-serif; font-size: 24px; text-align: center; text-wrap-mode: wrap; background-color: rgb(255 255 255); color: rgb(192 0 0);"><img class="reference-image" src="https://cdn1.daisies.top/202605162/5(1)-180655464831254540.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></span></strong></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #c00000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>20센티 굵기의 2차 성장</b></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><strong><span style="margin: 0px; font-family: Arial Helvetica sans-serif; font-size: 24px; text-align: center; text-wrap-mode: wrap; background-color: rgb(255 255 255); color: rgb(192 0 0);"><img class="reference-image" src="https://cdn.daisies.top/202605061/291604417012.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #c00000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>매번 최후에 도달하며, 사정 후 즉시 다시 발기합니다.</b></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px; color: rgb(255 0 0);"><img class="reference-image" src="https://cdn.daisies.top/202605061/291605121440.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="background-color: #3598db;"><span style="color: #ffff00; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px; text-wrap-mode: wrap; background-color: #3598db;"><b>이것은 황금 배합법의 특허입니다.</b></span></span></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #ff0000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 17px; text-wrap-mode: wrap;"><b>[그린건강은 다른 호르몬이 없는 약물 연합사용]</b></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px; color: rgb(255 0 0);"><img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语 2.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="margin: 0px; font-size: 24px; color: rgb(192 0 0);"><span style="color: #c00000; font-family: &#x27;Arial Helvetica sans-serif&#x27;; font-size: 12px; text-wrap-mode: wrap;"><span style="font-size: 24px;"><b></b></span></span><span style="color: #c00000; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b><span style="color: #3598db;">부작용 없이 <br>85세에도 18cm까지 회복됩니다.</span></b></span></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px; color: rgb(255 0 0);"><img class="reference-image" src="https://cdn.daisies.top/202605061/291606295833.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></p>
+<p class="reference-statement" style="text-align: center;"><span style="color: #548dd4; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px; text-wrap-mode: wrap;"><b>지연 시간은 60분입니다.</b></span></span></p>
+<p class="reference-statement" style="text-align: center;"><span style="background-color: #ffffff; color: #e03e2d;"><span style="color: #548dd4; font-family: Arial Helvetica sans-serif;"><span style="font-size: 17px; text-wrap-mode: wrap; background-color: #ffffff;"><b>여자들의 사랑이 폭발할 정도로 격정적인 장기전</b></span></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><span style="color: rgb(192 0 0);"><strong><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291607482023.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #3598db; background-color: #3598db;"><span style="color: #ffff00; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px; background-color: #3598db;"><b>4대 축 전면 강화</b></span></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><span style="color: rgb(192 0 0);"><strong><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px;"><img class="reference-image" src="https://cdn.daisies.top/images/2026/12/10/01(1).jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #548dd4; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>하룻밤 사이에 음경의 전방위적인 강화가 가능하므로 걱정할 필요가 없습니다.</b></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><span style="color: rgb(192 0 0);"><strong><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291608224652.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></span></p>
+<p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #548dd4; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>구멍이 꽉 찰 것 같다는 아내의 칭찬.</b></span></span></p>
+<p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><span style="color: rgb(192 0 0);"><strong><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291608422796.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></span></p>
 </section>
 <!-- 静态参考评论：保留原文供后续编辑，不接入原站追踪、提交或翻译脚本。 -->
 <section id="commentContainer" class="reference-comments" aria-labelledby="comments-title">
-<h2 id="comments-title" class="reference-comments__title">최신 댓글</h2>
-<p class="reference-comments__notice">참고 페이지에서 옮긴 예시 댓글입니다. 본 사이트의 실제 이용 후기나 효과·안전성을 검증한 자료가 아닙니다.</p>
+<h2 id="comments-title" class="reference-comments__title">참고 댓글<br><br></h2><br>
 <div class="reference-comments__list">
 <article class="reference-comment">
 <header class="reference-comment__header">
@@ -92,7 +87,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 시간 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -105,7 +100,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 시간 전</p>
-</article>
+</article><br><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/2-96594982248382476.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -118,7 +113,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 시간 전</p>
-</article>
+</article><br><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/19-96594998589390860.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -131,7 +126,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 시간 전</p>
-</article>
+</article><br><br><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/16-96595013403672588.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -144,7 +139,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">6 시간 전</p>
-</article>
+</article><br><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/9-96595027949518860.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -157,7 +152,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">10 시간 전</p>
-</article>
+</article><br><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -170,7 +165,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/13-96595044189863948.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -183,7 +178,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/8-96595059188695052.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -196,7 +191,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -209,7 +204,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/14-96595077962399756.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -222,7 +217,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">1 일 전</p>
-</article>
+</article><br><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -230,7 +225,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">좋다좋다, 좋다좋다, 좋다좋다.请注意，请注意以下事项： 정신도 좋았고 낮에 출근해도 피곤하지 않았어요。 조아</p>
 <p class="reference-comment__time">1 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/1-96595089421238284.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -238,7 +233,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">알약을 받았는데 물류і 되게 빨랐습니다。 1알을 먹었는데 3분 후에야 그 자식右 딱딱해지기 시작했습니다。关闭 30 秒后，将关闭。</p>
 <p class="reference-comment__time">1 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -246,7 +241,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">请注意，请注意以下事项： 경도는 막대기로 단단하고 시간많걸어지고, 여러 і지 자세를 마음대로 바꾸니까请注意。</p>
 <p class="reference-comment__time">2 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -254,7 +249,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">정품인데 효과는 있습니다。 저는 1알만 먹으면 아내의 자극에 철처럼 단단해지고 운동도 더 잘 됩니다。</p>
 <p class="reference-comment__time">2 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/4-96595106752102412.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -262,7 +257,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">복용 후 얼마 지나지 않아 그 자식은 곧 굳어질 수 있습니다。 발기 후의 경도도 역시 막대기로 단단합니다。 쓰고 나면 부부 생활 Been 화목해져요。</p>
 <p class="reference-comment__time">2 일 전</p>
-</article>
+</article><br><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -275,7 +270,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">2 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/5-96595129552338956.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -288,7 +283,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </a>
 </div>
 <p class="reference-comment__time">2 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/20-96595146027565068.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -296,7 +291,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">请注意，请注意以下事项：请注意，请注意以下事项。</p>
 <p class="reference-comment__time">2 일 전</p>
-</article>
+</article><br>
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -304,9 +299,9 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </header>
 <p class="reference-comment__text">먹고 나면 한 번에 30~40분 정도 버틸 수 있고, 경도도 처음부터 끝까지 잘 유지된 상태라 그나마 만족스러워요。</p>
 <p class="reference-comment__time">2 일 전</p>
-</article>
+</article><br><br><br>
 </div>
 </section>
-<footer class="site-footer"><strong><?=h($config['brand'])?></strong><p>운영 주체: <?=h($config['operator']?:'미설정 · 실제 운영 전 입력 필요')?></p><p>개인정보 문의: <?=h($config['contact']?:'미설정')?></p><p>본 페이지는 의료기관 또는 의료인의 자격을 표시하거나 보장하지 않습니다.</p><button class="privacy-link" data-open-privacy>개인정보 수집·이용 안내</button></footer></main>
+</main>
 <div class="mobile-cta"><span>남성 건강 상담 안내</span><a href="#top-consult">상담 요청</a></div>
 <dialog id="privacy-dialog"><div class="privacy-head"><h2>개인정보 수집·이용 안내</h2><button id="close-privacy" aria-label="닫기">×</button></div><p><strong>운영 주체</strong> <?=h($config['operator']?:'미설정 — 실제 광고 집행 전 입력 필요')?></p><p><strong>목적</strong> 상담 요청 접수 및 연락</p><p><strong>필수 항목</strong> 이름, 만 나이, 휴대폰 번호</p><p><strong>선택 항목</strong> 별도 동의한 건강 관련 상담 항목</p><p><strong>보관 기간</strong> 접수일로부터 <?=h($config['retention'])?>일 이내. 철회 요청 시 확인 후 삭제합니다.</p><p><strong>동의 거부</strong> 필수 항목 동의를 거부하면 연락을 통한 상담 접수는 제한됩니다. 선택 항목에 동의하지 않아도 일반 상담을 요청할 수 있습니다.</p><p><strong>열람·정정·삭제·철회 문의</strong> <?=h($config['contact']?:'연락처 설정 필요')?></p><p>본 안내는 초안입니다. 실제 운영, 위탁·제3자 제공·국외 이전 여부에 맞게 검토한 후 공개해야 합니다.</p></dialog></body></html>

@@ -19,5 +19,8 @@ if (($path === '/api' && $publicAction) || ($path === backoffice('/api') && !$pu
 if ($path !== '/') { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Not found'; exit; }
 accessGate();
 header('Cache-Control: private, no-store');
+if(($_SERVER['REQUEST_METHOD']??'GET')==='GET' && !str_contains(strtolower(($_SERVER['HTTP_SEC_PURPOSE']??'').' '.($_SERVER['HTTP_PURPOSE']??'')),'prefetch')) {
+    try { recordVisit(); } catch(Throwable $e) { error_log('VISIT_STATS: collection unavailable'); }
+}
 $config=pageConfig(); $preview=false;
 require ROOT.'/src/landing.php';

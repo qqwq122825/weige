@@ -24,8 +24,9 @@ try {
         $counts=db()->query("SELECT COUNT(*) total, SUM(CASE WHEN created_at >= date('now','+9 hours') THEN 1 ELSE 0 END) today, SUM(status='new') pending, SUM(status IN ('contacted','qualified')) contacted, SUM(is_demo) demo FROM leads WHERE deleted_at IS NULL")->fetch();
         $days=[];for($i=6;$i>=0;$i--){$d=date('Y-m-d',strtotime("-$i days"));$s=db()->prepare('SELECT COUNT(*) FROM leads WHERE created_at LIKE ? AND deleted_at IS NULL');$s->execute([$d.'%']);$days[]=['day'=>$d,'count'=>(int)$s->fetchColumn()];}
         $sources=db()->query("SELECT source,COUNT(*) count FROM leads WHERE deleted_at IS NULL GROUP BY source ORDER BY count DESC LIMIT 5")->fetchAll();
-        jsonOut(['ok'=>true,'counts'=>$counts,'days'=>$days,'sources'=>$sources,'published'=>pageConfig(),'policy'=>policyConfig(),'client'=>array_diff_key(clientInfo(),['ip'=>true]),'audit_count'=>(int)db()->query('SELECT COUNT(*) FROM audit')->fetchColumn()]);
+        jsonOut(['ok'=>true,'counts'=>$counts,'days'=>$days,'sources'=>$sources,'published'=>pageConfig(),'policy'=>policyConfig(),'client'=>array_diff_key(clientInfo(),['ip'=>true]),'audit_count'=>(int)db()->query('SELECT COUNT(*) FROM audit')->fetchColumn(),'traffic'=>visitSummary()]);
     }
+    if($action==='visits') jsonOut(visitRows((int)($_GET['days']??7),(string)($_GET['state']??''),(int)($_GET['page']??1)));
     if($action==='leads'||$action==='export') {
         [$where,$args]=$filter();$s=db()->prepare('SELECT COUNT(*) FROM leads WHERE '.$where);$s->execute($args);$count=(int)$s->fetchColumn();
         $page=max(1,(int)($_GET['page']??1));$limit=$action==='export'?5000:10;

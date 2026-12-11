@@ -30,6 +30,8 @@ function db(): PDO {
         CREATE INDEX IF NOT EXISTS lead_phone ON leads(phone_hash);
         CREATE INDEX IF NOT EXISTS lead_name ON leads(name_hash);
         CREATE INDEX IF NOT EXISTS lead_last4 ON leads(last4_hash);
+        CREATE TABLE IF NOT EXISTS visit_stats (visitor_hash TEXT NOT NULL, day TEXT NOT NULL, ip_masked TEXT NOT NULL, country TEXT NOT NULL, language TEXT NOT NULL, device TEXT NOT NULL, browser TEXT NOT NULL, source TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, filled INTEGER NOT NULL DEFAULT 0, first_seen TEXT NOT NULL, last_seen TEXT NOT NULL, is_demo INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(visitor_hash,day));
+        CREATE INDEX IF NOT EXISTS visit_stats_day ON visit_stats(day,last_seen);
         CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, target TEXT NOT NULL, created_at TEXT NOT NULL);");
     if ((int)$db->query('SELECT COUNT(*) FROM admins')->fetchColumn() === 0) {
@@ -150,6 +152,43 @@ function readiness(array $c): array {
     if ($c['retention'] < 1 || $c['retention'] > 90) $issues[] = '留存期限需在 1–90 天内';
     return $issues;
 }
+
+// First-party aggregate traffic only: keyed HMAC and masked IP, never the raw address.
+function maskedVisitIp(string $ip): string {
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) { $p=explode('.', $ip); return $p[0].'.'.$p[1].'.*.*'; }
+    $p=explode(':', inet_ntop(inet_pton($ip))); return implode(':',array_slice($p,0,3)).':*';
+}
+function recordVisit(bool $filled=false, ?array $info=null, ?string $source=null): void {
+    $info ??= clientInfo(); $ip=(string)($info['ip']??'');
+    if (!filter_var($ip,FILTER_VALIDATE_IP)) return;
+    $ip=inet_ntop(inet_pton($ip)); $hash=fingerprint('visit-ip:'.$ip); $timestamp=now();
+    $rawSource=$source??($_GET['utm_source']??'direct');if(!is_scalar($rawSource))$rawSource='direct';
+    $source=mb_substr(preg_replace('/[\x00-\x1f<>]/u','',(string)$rawSource)??'',0,80) ?: 'direct';
+    $sql='INSERT INTO visit_stats(visitor_hash,day,ip_masked,country,language,device,browser,source,views,filled,first_seen,last_seen,is_demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(visitor_hash,day) DO UPDATE SET views=visit_stats.views+excluded.views, filled=visit_stats.filled+excluded.filled, last_seen=excluded.last_seen, country=excluded.country, language=excluded.language, device=excluded.device, browser=excluded.browser, source=excluded.source';
+    db()->prepare($sql)->execute([$hash,date('Y-m-d'),maskedVisitIp($ip),$info['country'],$info['language'],$info['device'],$info['browser'],$source,$filled?0:1,$filled?1:0,$timestamp,$timestamp,DEMO?1:0]);
+}
+function visitPeriod(int $days): array {
+    $days=$days===30?30:7; return [$days,date('Y-m-d',strtotime('-'.($days-1).' days'))];
+}
+function visitSummary(int $days=7): array {
+    [$days,$start]=visitPeriod($days);
+    $group='SELECT visitor_hash,SUM(views) views,SUM(filled) filled FROM visit_stats WHERE day>=? GROUP BY visitor_hash HAVING SUM(views)>0';
+    $q=db()->prepare('SELECT COALESCE(SUM(views),0) total_views,COUNT(*) unique_ips,COALESCE(SUM(filled>0),0) filled_ips,COALESCE(SUM(filled),0) filled_submissions FROM ('.$group.')');$q->execute([$start]);$counts=array_map('intval',$q->fetch());
+    $q=db()->prepare('SELECT COALESCE(SUM(views),0) views,COALESCE(SUM(filled),0) filled FROM visit_stats WHERE day=?');$q->execute([date('Y-m-d')]);$today=$q->fetch();
+    $q=db()->prepare('SELECT day,SUM(views) views,SUM(filled) filled FROM visit_stats WHERE day>=? GROUP BY day ORDER BY day');$q->execute([$start]);$byDay=[];foreach($q as $row)$byDay[$row['day']]=$row;
+    $series=[];for($i=$days-1;$i>=0;$i--){$day=date('Y-m-d',strtotime('-'.$i.' days'));$r=$byDay[$day]??[];$series[]=['day'=>$day,'views'=>(int)($r['views']??0),'filled'=>(int)($r['filled']??0)];}
+    return ['days'=>$days,'start'=>$start,'counts'=>$counts,'today_views'=>(int)$today['views'],'today_filled'=>(int)$today['filled'],'fill_rate'=>$counts['unique_ips']?round(100*$counts['filled_ips']/$counts['unique_ips'],1):0,'series'=>$series,'retention'=>max(1,min(90,(int)pageConfig()['retention']))];
+}
+function visitRows(int $days=7, string $state='', int $page=1): array {
+    [$days,$start]=visitPeriod($days);$page=max(1,$page);$state=in_array($state,['filled','unfilled'],true)?$state:'';
+    $having='SUM(views)>0'.($state==='filled'?' AND SUM(filled)>0':($state==='unfilled'?' AND SUM(filled)=0':''));
+    $group='SELECT visitor_hash,MAX(ip_masked) ip,MIN(first_seen) first_seen,MAX(last_seen) last_seen,SUM(views) views,SUM(filled) filled,GROUP_CONCAT(DISTINCT country) countries,GROUP_CONCAT(DISTINCT device) devices,GROUP_CONCAT(DISTINCT browser) browsers,GROUP_CONCAT(DISTINCT source) sources,MAX(is_demo) is_demo FROM visit_stats WHERE day>=? GROUP BY visitor_hash HAVING '.$having;
+    $q=db()->prepare('SELECT COUNT(*) FROM ('.$group.')');$q->execute([$start]);$total=(int)$q->fetchColumn();$pages=max(1,(int)ceil($total/20));$page=min($page,$pages);
+    $q=db()->prepare($group.' ORDER BY last_seen DESC,visitor_hash LIMIT 20 OFFSET '.(($page-1)*20));$q->execute([$start]);$items=[];
+    foreach($q as $row){$row['id']=substr($row['visitor_hash'],0,10);unset($row['visitor_hash']);foreach(['views','filled','is_demo'] as $key)$row[$key]=(int)$row[$key];$row['state']=$row['filled']>0?'filled':'unfilled';$items[]=$row;}
+    return ['ok'=>true,'items'=>$items,'count'=>$total,'page'=>$page,'pages'=>$pages,'summary'=>visitSummary($days)];
+}
+
 function createLead(array $v): array {
     $c = pageConfig(); if (!DEMO && (!$c['enabled'] || readiness($c))) fail('현재 상담 접수가 준비 중입니다.', 503);
     if (!validToken((string)($v['token'] ?? ''))) fail('페이지를 새로고침한 후 다시 시도해 주세요.', 403);
@@ -168,7 +207,12 @@ function createLead(array $v): array {
     $utm = []; foreach (['utm_source','utm_medium','utm_campaign','utm_content','utm_term'] as $key) $utm[$key] = mb_substr(preg_replace('/[\x00-\x1f<>]/u','',(string)($v[$key] ?? '')),0,80);
     $payload = ['name'=>$name,'age'=>$age,'phone'=>$phone,'symptoms'=>array_values(array_unique($symptoms)), 'notes'=>'', 'consent'=>true, 'sensitive_consent'=>($v['sensitive_consent']??false)===true, 'consent_version'=>$c['version'], 'retention_days'=>(int)$c['retention'], 'utm'=>$utm];
     $sql = 'INSERT OR IGNORE INTO leads(request_id,payload,phone_hash,name_hash,last4_hash,source,campaign,country,language,device,browser,is_demo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
-    db()->prepare($sql)->execute([$request,seal($payload),fingerprint($phone),fingerprint($name),fingerprint(substr($phone,-4)),$utm['utm_source']?:'direct',$utm['utm_campaign'],$info['country'],$info['language'],$info['device'],$info['browser'],DEMO?1:0,now(),now()]);
+    $db=db();$db->beginTransaction();
+    try {
+        $insert=$db->prepare($sql);$insert->execute([$request,seal($payload),fingerprint($phone),fingerprint($name),fingerprint(substr($phone,-4)),$utm['utm_source']?:'direct',$utm['utm_campaign'],$info['country'],$info['language'],$info['device'],$info['browser'],DEMO?1:0,now(),now()]);
+        if($insert->rowCount()>0)recordVisit(true,$info,$utm['utm_source']?:'direct');
+        $db->commit();
+    } catch(Throwable $e) { if($db->inTransaction())$db->rollBack();throw $e; }
     return ['ok'=>true,'message'=>'접수가 완료되었습니다.'];
 }
 function csrfMeta(): string { startAdmin(); return '<meta name="csrf-token" content="'.h($_SESSION['csrf']).'">'; }

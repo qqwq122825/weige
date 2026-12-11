@@ -1,60 +1,67 @@
-/* Shared with the front page and admin preview; no third-party styles. */
+/* Layout values transcribed from supplied HTML and linked all.css; no remote CSS/scripts at runtime. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 25px; }
-body.landing { margin: 0; background: #f5f5f5; color: #555; font: 18px/1.65 Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+body.landing { min-width: 320px; max-width: 750px; margin: 0 auto; color: #333; background: #f8d2d1; font: 12px Arial, Helvetica, sans-serif; letter-spacing: 0; text-align: left; }
 button, input { font: inherit; }
 button, a, input { touch-action: manipulation; }
-button, a, summary { cursor: pointer; }
+button, a { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #1859ad; outline-offset: 4px; }
 a { color: inherit; }
 button:disabled { cursor: wait; opacity: .65; }
 [hidden] { display: none !important; }
-.reference-page { width: 760px; max-width: 95%; margin: 0 auto; background: #fff; }
-.preview-banner { padding: 8px 15px; background: #fef3d9; color: #785015; text-align: center; font-size: 14px; }
-.page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #eee; font-size: 13px; color: #777; }
-.page-header a { font-size: 24px; font-weight: 900; color: #1b3586; text-decoration: none; letter-spacing: -1px; }
-.reference-gallery { padding: 0; }
-.reference-image { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto 14px; background: #fafafa; }
-.reference-gallery .reference-image:last-child { margin-bottom: 0; }
-.intro { padding: 24px 20px 0; }
-.intro h1 { margin: 0 0 22px; color: #c00000; text-align: center; font-size: 28px; line-height: 1.5; overflow-wrap: anywhere; }
-.reference-statement { margin: 22px 0; text-align: center; font-size: 24px; line-height: 1.6; font-weight: 700; overflow-wrap: anywhere; }
-.reference-statement--red { color: #c00000; }
-.reference-statement--blue { color: #0070c0; }
-.reference-statement--highlight { padding: 10px 12px; color: #ffff00; background: #3598db; }
-.reference-statement--warning { color: #f00; font-size: 15px; }
-.reference-copy { padding: 10px 20px 30px; }
-.consult-card { padding: 12px 0 0; scroll-margin-top: 20px; background: #fff; box-shadow: 0 5px 5px #0002; margin: 0 0 28px; }
-.consult-title { margin: 0 0 22px; background: #e03e2d; color: #ffff00; font-size: 27px; line-height: 1.5; font-weight: 900; padding: 8px 10px; text-align: center; overflow-wrap: anywhere; }
-.consult-form { position: relative; }
-.symptom-fieldset { border: 0; border-bottom: 1px dashed #ccc; margin: 0 0 20px; padding: 0 20px 20px; min-width: 0; }
-.symptom-fieldset legend { font-size: 23px; font-weight: 800; margin-bottom: 10px; padding: 0; }
-.symptom-fieldset small { font-size: 15px; font-weight: 400; color: #777; }
-.sensitive-consent { display: flex; align-items: flex-start; gap: 7px; font-size: 15px; color: #777; margin: 8px 0 18px; }
-.checkbox-group { display: flex; gap: 14px 18px; flex-wrap: wrap; }
-.checkbox-group label { display: flex; align-items: center; gap: 7px; font-size: 20px; }
-.checkbox-group input { appearance: auto; flex-shrink: 0; width: 24px; height: 24px; margin: 0; accent-color: #fd8502; }
+.reference-page { width: 45%; margin: 0 auto; padding-bottom: 90px; background: #fff; }
+.preview-banner { padding: 8px 15px; background: #fef3d9; color: #785015; text-align: center; font-size: 14px; line-height: 1.5; }
+.reference-page p, .reference-page h1, .reference-page h2, .reference-page h3 { margin: 0; padding: 0; }
+.reference-gallery { line-height: normal; }
+.reference-gallery .reference-image { width: 100%; height: auto; vertical-align: baseline; }
+.reference-image { max-width: 100%; }
+.intro, .reference-copy { padding: 0; }
+.detail-tab .reference-image { border: none; width: 100%; height: auto; vertical-align: top; }
+.reference-headline { font-size: inherit; font-weight: inherit; line-height: normal; letter-spacing: 0; overflow-wrap: anywhere; }
+.reference-statement { overflow-wrap: anywhere; }
+.reference-page .consult-title { color: #ffff00; font-size: 24px; font-weight: 700; line-height: normal; text-align: left; overflow-wrap: anywhere; }
+.consult-title > span { background: #e03e2d; }
+.consult-card { position: relative; margin: 0 auto 20px; padding: 0; background: #fff; box-shadow: 0 5px 5px #0003; scroll-margin-top: 20px; }
+.consult-form { position: relative; padding: 0 20px; }
+.symptom-fieldset { min-width: 0; width: 100%; margin: 0 0 10px; padding: 0 0 10px; border: 0; border-bottom: 1px dashed #ccc; font-size: 14px; }
+.symptom-fieldset legend { width: 100%; padding: 10px 0; font-size: 14px; font-weight: 700; }
+.symptom-fieldset small { color: #777; font-size: 12px; font-weight: 400; }
+.sensitive-consent { display: flex; align-items: flex-start; gap: 5px; margin: 0 0 10px; color: #777; font-size: 12px; line-height: 1.5; }
+.checkbox-group { display: block; }
+.checkbox-group label { display: inline-flex; align-items: center; margin-right: 4px; padding: 5px 0; font-size: 14px; line-height: normal; }
+.checkbox-group input { appearance: auto; flex-shrink: 0; width: 20px; height: 20px; margin: 0 10px 0 0; accent-color: #ff3e63; }
 .checkbox-group input:disabled { opacity: .5; }
-.form-line { display: grid; grid-template-columns: 23% minmax(0, 1fr); align-items: center; gap: 12px; margin: 16px 30px; }
-.form-line label { font-weight: 700; text-align: center; font-size: 22px; }
-.form-line > input { width: 100%; min-width: 0; height: 58px; padding: 10px 14px; background: #fff; border: 1px solid #b7b7b7; border-radius: 0; font-size: 22px; }
+.form-line { display: grid; grid-template-columns: 25% minmax(0, 75%); align-items: center; gap: 0; margin: 0; padding: 5px 0; }
+.form-line label { max-width: 100px; text-align: center; font-size: 12px; font-weight: 700; }
+.form-line > input { box-sizing: border-box; width: 83%; min-width: 0; height: 35px; padding: 0 0 0 10px; background: #fff; border: 1px solid #b7b7b7; border-radius: 0; font-size: 12px; }
 .form-line > input::placeholder { color: #999; }
-.submit-button { display: block; width: 90%; min-height: 76px; margin: 20px auto; border: 0; border-radius: 48px; background: #fd8502; color: #fff; font-size: 29px; font-weight: 800; box-shadow: 0 5px 5px #0003; padding: 15px 10px; transition: background .15s; overflow-wrap: anywhere; }
+.submit-button { display: block; width: 90%; margin: 5px auto; padding: 16px 0; border: 0; border-radius: 40px; background: #fd8502; color: #fff; font-size: 1.6em; font-weight: 700; box-shadow: 0 5px 5px #0003; overflow-wrap: anywhere; }
 .submit-button:hover { background: #ef7900; }
-.consent-block { text-align: center; color: #777; font-size: 16px; padding: 10px 18px 18px; border-bottom: 1px dashed #ccc; }
+.consent-block { padding: 5px 0; border-bottom: 1px dashed #ccc; color: #999; text-align: center; font-size: 13px; line-height: 2; }
 .consent-block > label { display: inline-flex; align-items: flex-start; gap: 5px; }
-.consent-block input, .sensitive-consent input { width: 21px; height: 21px; accent-color: #1976ef; flex-shrink: 0; }
-.consent-block p { font-size: 14px; line-height: 1.6; color: #888; }
-.privacy-link { border: 0; background: none; color: #666; text-decoration: underline; font-size: 15px; padding: 4px 6px; }
-.form-error { margin: 10px 25px; color: #b52222; padding: 10px; background: #fff0ed; border: 1px solid #edbdb5; font-size: 16px; }
-.form-success { position: absolute; inset: 0; background: #fffffff5; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 25px; }
-.form-success strong { font-size: 28px; color: #243e85; }
-.reset-form { border: 0; border-radius: 25px; padding: 10px 40px; background: #fd8502; color: #fff; }
+.consent-block input, .sensitive-consent input { flex-shrink: 0; width: 16px; height: 16px; margin: 3px 0 0; accent-color: #1976ef; }
+.consent-block p { font-size: 12px; line-height: 1.5; }
+.privacy-link { padding: 4px 6px; border: 0; background: none; color: #666; text-decoration: underline; font-size: 12px; }
+.form-error { margin: 10px 0; padding: 10px; color: #b52222; background: #fff0ed; border: 1px solid #edbdb5; font-size: 14px; line-height: 1.5; }
+.form-success { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 25px; background: #fffffff5; text-align: center; font-size: 16px; }
+.form-success strong { font-size: 24px; color: #243e85; }
+.reset-form { padding: 10px 40px; border: 0; border-radius: 25px; background: #fd8502; color: #fff; }
 .honeypot { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.site-footer { text-align: center; padding: 35px 20px 110px; font-size: 15px; background: #f6f6f6; color: #777; overflow-wrap: anywhere; }
-.site-footer strong { font-size: 22px; color: #233e85; }
-.site-footer p { margin: 8px 0; }
-/* Preserve the original bottom consultation bar. */
+.reference-comments { max-width: 640px; margin: 0 auto; padding: 0; background: #fff; }
+.reference-page .reference-comments__title { color: #333; font-size: 24px; line-height: normal; font-weight: 700; text-align: center; }
+.reference-comments__list { display: block; }
+.reference-comment { min-width: 0; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #ccc; }
+.reference-comment__header { display: flex; align-items: center; margin-right: 10px; }
+.reference-comment__avatar { display: block; flex: 0 0 50px; width: 50px; height: 50px; margin-right: 6px; border-radius: 50%; object-fit: cover; background: #eee; }
+.reference-page .reference-comment__name { font-size: inherit; line-height: normal; font-weight: 400; overflow-wrap: anywhere; }
+.reference-page .reference-comment__text { margin-bottom: 10px; font-size: inherit; line-height: normal; overflow-wrap: anywhere; }
+.reference-comment__images { display: flex; width: 100%; flex-wrap: wrap; }
+.reference-comment__image-link { display: block; width: 50%; min-width: 0; }
+.reference-comment__photo { display: block; width: 100%; height: auto; }
+.reference-page .reference-comment__time { margin-top: 10px; color: #333; font-size: inherit; line-height: normal; }
+/* The two missing source src attributes had no visible photo. Keep original URLs in markup without invented pictures or extra cards. */
+.reference-comment__image-link--unavailable { display: none; }
+/* User-requested exception: retain the original fixed consultation bar. */
 .mobile-cta { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 760px; max-width: 95%; background: #fffffff5; border-top: 1px solid #ddd; padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; z-index: 5; box-shadow: 0 -3px 12px #0001; }
 .mobile-cta a { flex-shrink: 0; text-decoration: none; background: #fd8502; color: #fff; padding: 10px 25px; border-radius: 25px; font-size: 18px; font-weight: bold; }
 dialog { border: 0; max-width: min(580px, 93vw); padding: 25px; border-radius: 6px; color: #333; font-size: 16px; max-height: 85vh; overflow-wrap: anywhere; }
@@ -64,63 +71,19 @@ dialog::backdrop { background: #0009; }
 .privacy-head button { flex-shrink: 0; border: 0; background: #eee; font-size: 24px; border-radius: 50%; width: 36px; height: 36px; }
 dialog p { font-size: 15px; }
 dialog strong { display: block; color: #333; }
+
+@media (max-width: 767px) {
+  .reference-page { width: 95%; }
+  .reference-comments { padding: 0 5px; font-size: 12px; }
+  .reference-comment__header { margin-right: 5px; }
+  .reference-comment__avatar { flex-basis: 30px; width: 30px; height: 30px; }
+}
 @media (max-width: 600px) {
-  body.landing { font-size: 16px; }
-  .reference-page { width: 100%; max-width: 100%; }
-  .page-header { padding: 12px 14px; flex-wrap: wrap; }
-  .page-header span { font-size: 11px; }
-  .intro { padding: 22px 14px 0; }
-  .intro h1 { font-size: 25px; }
-  .reference-statement { font-size: 22px; margin: 18px 0; }
-  .reference-statement--warning { font-size: 14px; }
-  .reference-copy { padding: 8px 14px 22px; }
-  .consult-title { font-size: 23px; padding: 9px 8px; }
-  .symptom-fieldset { padding: 0 14px 17px; }
-  .symptom-fieldset legend { font-size: 20px; }
-  .sensitive-consent { font-size: 14px; }
-  .checkbox-group { gap: 13px 12px; }
-  .checkbox-group label { font-size: 18px; gap: 5px; }
-  .form-line { grid-template-columns: 23% minmax(0, 1fr); gap: 9px; margin: 14px 15px; }
-  .form-line label, .form-line > input { font-size: 20px; }
-  .form-line > input { height: 58px; padding: 8px 10px; }
-  .submit-button { min-height: 64px; font-size: 24px; }
-  .consent-block { font-size: 15px; padding: 8px 10px 16px; }
-  .consent-block p, .privacy-link { font-size: 14px; }
   .mobile-cta { max-width: 100%; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
   .mobile-cta a { font-size: 16px; padding: 9px 21px; }
   .mobile-cta > span { font-size: 13px; }
-  .site-footer { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
-
-/* Reference comments: scoped layout, no source-site scripts or global overrides. */
-body.landing .reference-comments { max-width: 680px; margin: 0 auto; padding: 24px 20px 32px; border-top: 1px solid #eee; }
-body.landing .reference-comments__title { margin: 0 0 12px; color: #333; text-align: center; font-size: 26px; line-height: 1.5; }
-body.landing .reference-comments__notice { margin: 0 0 24px; color: #777; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
-body.landing .reference-comments__list { display: grid; gap: 24px; }
-body.landing .reference-comment { min-width: 0; padding: 0 0 24px; border-bottom: 1px solid #ddd; }
-body.landing .reference-comment:last-child { border-bottom: 0; padding-bottom: 0; }
-body.landing .reference-comment__header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-body.landing .reference-comment__avatar { display: block; flex: 0 0 50px; width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #eee; }
-body.landing .reference-comment__name { margin: 0; color: #333; font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
-body.landing .reference-comment__text { margin: 0 0 14px; color: #444; font-size: 18px; line-height: 1.8; overflow-wrap: anywhere; }
-body.landing .reference-comment__images { display: flex; flex-wrap: wrap; gap: 10px; }
-body.landing .reference-comment__image-link { display: block; width: 50%; max-width: 320px; min-width: 0; }
-body.landing .reference-comment__photo { display: block; width: 100%; height: auto; background: #fafafa; }
-body.landing .reference-comment__time { margin: 12px 0 0; color: #888; font-size: 14px; line-height: 1.5; }
-@media (max-width: 600px) {
-  body.landing .reference-comments { padding: 22px 14px 28px; }
-  body.landing .reference-comments__title { font-size: 24px; }
-  body.landing .reference-comments__notice { font-size: 13px; }
-  body.landing .reference-comment__name { font-size: 17px; }
-  body.landing .reference-comment__text { font-size: 17px; }
-  body.landing .reference-comment__time { font-size: 13px; }
-}
-
-/* Two supplied photo URLs return HTTP 404: preserve their links without broken-image icons. */
-body.landing .reference-comment__image-link--unavailable { text-decoration: none; }
-body.landing .reference-comment__image-placeholder { display: flex; min-height: 120px; padding: 16px 12px; flex-direction: column; justify-content: center; gap: 6px; border: 1px dashed #ccc; background: #f7f7f7; color: #777; text-align: center; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-body.landing .reference-comment__image-placeholder small { display: block; font-size: 12px; color: #999; }
