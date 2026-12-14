@@ -70,6 +70,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 <p class="reference-statement" style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255); text-align: center;"><span style="color: #548dd4; font-family: Arial Helvetica sans-serif;"><span style="font-size: 24px;"><b>구멍이 꽉 찰 것 같다는 아내의 칭찬.</b></span></span></p>
 <p style="margin-top: 0px; margin-bottom: 0px; padding: 0px; color: rgb(85 85 85); font-family: Arial Helvetica sans-serif; font-size: 12px; text-wrap-mode: wrap; background-color: rgb(255 255 255);"><span style="color: rgb(192 0 0);"><strong><span style="margin: 0px; text-wrap-mode: wrap; font-size: 24px;"><img class="reference-image" src="https://cdn.daisies.top/202605061/291608422796.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></strong></span></p>
 </section>
+<?php $position='comments';require __DIR__.'/consult-form.php';?>
 <!-- 静态参考评论：保留原文供后续编辑，不接入原站追踪、提交或翻译脚本。 -->
 <section id="commentContainer" class="reference-comments" aria-labelledby="comments-title">
 <h2 id="comments-title" class="reference-comments__title">참고 댓글<br><br></h2><br>
@@ -296,4 +297,4 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </section>
 </main>
 <div class="mobile-cta"><span>남성 건강 상담 안내</span><a href="#top-consult">상담 요청</a></div>
-<dialog id="privacy-dialog"><div class="privacy-head"><h2>개인정보 수집·이용 안내</h2><button id="close-privacy" aria-label="닫기">×</button></div><p><strong>운영 주체</strong> <?=h($config['operator']?:'미설정 — 실제 광고 집행 전 입력 필요')?></p><p><strong>목적</strong> 상담 요청 접수 및 연락</p><p><strong>필수 항목</strong> 이름, 만 나이, 휴대폰 번호</p><p><strong>보관 기간</strong> 접수일로부터 <?=h($config['retention'])?>일 이내. 철회 요청 시 확인 후 삭제합니다.</p><p><strong>동의 거부</strong> 필수 항목 동의를 거부하면 연락을 통한 상담 접수는 제한됩니다.</p><p><strong>열람·정정·삭제·철회 문의</strong> <?=h($config['contact']?:'연락처 설정 필요')?></p><p>본 안내는 초안입니다. 실제 운영, 위탁·제3자 제공·국외 이전 여부에 맞게 검토한 후 공개해야 합니다.</p></dialog></body></html>
+<dialog id="privacy-dialog"><div class="privacy-head"><h2>개인정보 수집·이용 안내</h2><button id="close-privacy" aria-label="닫기">×</button></div><p><strong>운영 주체</strong> <?=h($config['operator']?:'미설정 — 실제 광고 집행 전 입력 필요')?></p><p><strong>목적</strong> 상담 요청 접수 및 연락</p><p><strong>필수 항목</strong> 이름, 만 나이, 휴대폰 번호</p><p><strong>선택 항목</strong> 별도 동의한 건강 관련 상담 항목</p><p><strong>보관 기간</strong> 접수일로부터 <?=h($config['retention'])?>일 이내. 철회 요청 시 확인 후 삭제합니다.</p><p><strong>동의 거부</strong> 필수 항목 동의를 거부하면 연락을 통한 상담 접수는 제한됩니다.</p><p><strong>열람·정정·삭제·철회 문의</strong> <?=h($config['contact']?:'연락처 설정 필요')?></p><p>본 안내는 초안입니다. 실제 운영, 위탁·제3자 제공·국외 이전 여부에 맞게 검토한 후 공개해야 합니다.</p></dialog></body></html>
