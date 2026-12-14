@@ -105,7 +105,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/2-96594982248382476.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 <h3 class="reference-comment__name">변*영</h3>
 </header>
-<p class="reference-comment__text">알약 Been 크지 않아서 데기트하러 나갈 때 몰래 한 알 操作系统친구도 발견하지 못했습니다。 마음에 들고 아주 좋어요。</p>
+<p class="reference-comment__text">알약 Been 크지 않아서 데기트하러 나갈 때 몰래 한 알 친구도 발견하지 못했습니다。 마음에 들고 아주 좋어요。</p>
 <div class="reference-comment__images">
 <a class="reference-comment__image-link" href="https://cdn1.daisies.top/202605162/企业微信截图_1723700799853-96720329627402252.png" target="_blank" rel="noopener noreferrer" aria-label="댓글 사진 크게 보기">
 <img class="reference-comment__photo" src="https://cdn1.daisies.top/202605162/企业微信截图_1723700799853-96720329627402252.png" alt="댓글 첨부 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -157,7 +157,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 <h3 class="reference-comment__name">성*진</h3>
 </header>
-<p class="reference-comment__text">请注意，请注意以下事项：</p>
+
 <div class="reference-comment__images">
 <a class="reference-comment__image-link" href="https://cdn1.daisies.top/202605162/8f335ee7bfd847ecbd8841e70e4c5024-96594761946759180.png" target="_blank" rel="noopener noreferrer" aria-label="댓글 사진 크게 보기">
 <img class="reference-comment__photo" src="https://cdn1.daisies.top/202605162/8f335ee7bfd847ecbd8841e70e4c5024-96594761946759180.png" alt="댓글 첨부 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -183,7 +183,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/8-96595059188695052.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 <h3 class="reference-comment__name">양*나</h3>
 </header>
-<p class="reference-comment__text">복용 후 효과操作系统 뚜렷해졌고 시간과 경도操作系统향상되었습니다。 여보는 나의 활약에 매우 만족합니다。</p>
+<p class="reference-comment__text">복용 후 효과 뚜렷해졌고 시간과 경도향상되었습니다。 여보는 나의 활약에 매우 만족합니다。</p>
 <div class="reference-comment__images">
 <a class="reference-comment__image-link reference-comment__image-link--unavailable" href="https://cdn1.daisies.top/202605162/f4b48084b6a24fb69fc78cc88c8c57ad (1)-96594794075127820.jpg" target="_blank" rel="noopener noreferrer" data-unavailable="1" aria-label="원본 이미지 주소 · 이미지 교체 필요">
 <span class="reference-comment__image-placeholder">원본 이미지를 불러올 수 없습니다.<small>이미지 교체 필요</small></span>
@@ -209,7 +209,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/14-96595077962399756.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 <h3 class="reference-comment__name">정*현</h3>
 </header>
-<p class="reference-comment__text">매우 좋은 섹스를 돕는 제품, 중년인들의 좋은 동반자, 생활을 더욱 조화롭게 하고,请注意，请注意以下事项：</p>
+<p class="reference-comment__text">매우 좋은 섹스를 돕는 제품, 중년인들의 좋은 동반자, 생활을 더욱 조화롭게 하고,</p>
 <div class="reference-comment__images">
 <a class="reference-comment__image-link" href="https://cdn1.daisies.top/202605162/u=649308882,1803887219&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=JPEG-96594830062256140.jpg" target="_blank" rel="noopener noreferrer" aria-label="댓글 사진 크게 보기">
 <img class="reference-comment__photo" src="https://cdn1.daisies.top/202605162/u=649308882,1803887219&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=JPEG-96594830062256140.jpg" alt="댓글 첨부 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -222,7 +222,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 <h3 class="reference-comment__name">김*웅</h3>
 </header>
-<p class="reference-comment__text">좋다좋다, 좋다좋다, 좋다좋다.请注意，请注意以下事项： 정신도 좋았고 낮에 출근해도 피곤하지 않았어요。 조아</p>
+<p class="reference-comment__text">좋다좋다, 좋다좋다, 좋다좋다. 정신도 좋았고 낮에 출근해도 피곤하지 않았어요。 조아</p>
 <p class="reference-comment__time">1 일 전</p>
 </article><br>
 <article class="reference-comment">
@@ -230,7 +230,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 <img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/1-96595089421238284.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 <h3 class="reference-comment__name">오*렬</h3>
 </header>
-<p class="reference-comment__text">알약을 받았는데 물류і 되게 빨랐습니다。 1알을 먹었는데 3분 후에야 그 자식右 딱딱해지기 시작했습니다。关闭 30 秒后，将关闭。</p>
+<p class="reference-comment__text">알약을 받았는데 물류і 되게 빨랐습니다。 1알을 먹었는데 3분 후에야 그 자식 딱딱해지기 시작했습니다。</p>
 <p class="reference-comment__time">1 일 전</p>
 </article><br>
 <article class="reference-comment">
@@ -238,7 +238,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 <h3 class="reference-comment__name">나*희</h3>
 </header>
-<p class="reference-comment__text">请注意，请注意以下事项： 경도는 막대기로 단단하고 시간많걸어지고, 여러 і지 자세를 마음대로 바꾸니까请注意。</p>
+<p class="reference-comment__text">경도는 막대기로 단단하고 시간많걸어지고, 여러 і지 자세를 마음대로 바꾸니까</p>
 <p class="reference-comment__time">2 일 전</p>
 </article><br>
 <article class="reference-comment">
@@ -283,14 +283,7 @@ $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 �
 </div>
 <p class="reference-comment__time">2 일 전</p>
 </article><br>
-<article class="reference-comment">
-<header class="reference-comment__header">
-<img class="reference-comment__avatar" src="https://cdn1.daisies.top/202605162/20-96595146027565068.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-<h3 class="reference-comment__name">최*훈</h3>
-</header>
-<p class="reference-comment__text">请注意，请注意以下事项：请注意，请注意以下事项。</p>
-<p class="reference-comment__time">2 일 전</p>
-</article><br>
+
 <article class="reference-comment">
 <header class="reference-comment__header">
 <img class="reference-comment__avatar" src="https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png" width="50" height="50" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
