@@ -35,7 +35,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .form-line label { max-width: 100px; text-align: center; font-size: 12px; font-weight: 700; }
 .form-line > input { box-sizing: border-box; width: 83%; min-width: 0; height: 35px; padding: 0 0 0 10px; background: #fff; border: 1px solid #b7b7b7; border-radius: 0; font-size: 12px; }
 .form-line > input::placeholder { color: #999; }
-.submit-button { display: block; width: 90%; margin: 5px auto; padding: 16px 0; border: 0; border-radius: 40px; background: #fd8502; color: #fff; font-size: 1.6em; font-weight: 700; box-shadow: 0 5px 5px #0003; overflow-wrap: anywhere; }
+.submit-button { display: block; width: 100%; min-height: 68px; margin: 10px auto; padding: 20px 8px; border: 0; border-radius: 40px; background: #fd8502; color: #fff; font-size: 22px; font-weight: 700; box-shadow: 0 5px 5px #0003; overflow-wrap: anywhere; }
 .submit-button:hover { background: #ef7900; }
 .consent-block { padding: 5px 0; border-bottom: 1px dashed #ccc; color: #999; text-align: center; font-size: 13px; line-height: 2; }
 .consent-block > label { display: inline-flex; align-items: flex-start; gap: 5px; }
