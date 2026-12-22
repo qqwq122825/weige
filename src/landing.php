@@ -4,8 +4,9 @@ $referenceHeadline = "5분 안에 딱딱해지고 18cm 굵어집니다.";
 $displayHeadline = $config['headline'] === defaults()['headline'] ? $referenceHeadline : $config['headline'];
 $consultTitle = $config['form_title'] === defaults()['form_title'] ? "전문 남성 건강코칭, 온라인 무료상담" : $config['form_title'];
 $consultButton = $config['button'] === defaults()['button'] ? "제출 & 가격 확인" : $config['button'];
+$pixel=pixelConfig();
 ?>
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="<?=h($config['description'])?>"><meta name="robots" content="<?=$preview||DEMO?'noindex,nofollow':'index,follow'?>"><title><?=h($displayHeadline)?></title><link rel="stylesheet" href="/assets/landing.css?v=<?=filemtime(ROOT.'/public/assets/landing.css')?>"><script defer src="/assets/landing.js?v=<?=filemtime(ROOT.'/public/assets/landing.js')?>"></script></head><body class="landing" data-preview="<?=$preview?'1':'0'?>" data-demo="<?=DEMO?'1':'0'?>">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><?php if($pixel['verifyCode']!==''):?><meta name="facebook-domain-verification" content="<?=h($pixel['verifyCode'])?>"><?php endif;?><meta name="description" content="<?=h($config['description'])?>"><meta name="robots" content="<?=$preview||DEMO?'noindex,nofollow':'index,follow'?>"><title><?=h($displayHeadline)?></title><link rel="stylesheet" href="/assets/landing.css?v=<?=filemtime(ROOT.'/public/assets/landing.css')?>"><script defer src="/assets/landing.js?v=<?=filemtime(ROOT.'/public/assets/landing.js')?>"></script></head><body class="landing" data-preview="<?=$preview?'1':'0'?>" data-demo="<?=DEMO?'1':'0'?>">
 <?php if($preview||DEMO):?><div class="preview-banner"><?=$preview?'관리자 미리보기 · 이 화면에서는 접수되지 않습니다':'로컬 데모 · 실제 개인정보를 입력하지 마세요'?></div><?php endif;?>
 <main class="reference-page">
 <!-- 图片暂时使用参考页外链；后续改为 /assets/reference/ 下的本地路径即可。 -->

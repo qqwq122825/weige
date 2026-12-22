@@ -24,7 +24,23 @@ try {
         $counts=db()->query("SELECT COUNT(*) total, SUM(CASE WHEN created_at >= date('now','+9 hours') THEN 1 ELSE 0 END) today, SUM(status='new') pending, SUM(status IN ('contacted','qualified')) contacted, SUM(is_demo) demo FROM leads WHERE deleted_at IS NULL")->fetch();
         $days=[];for($i=6;$i>=0;$i--){$d=date('Y-m-d',strtotime("-$i days"));$s=db()->prepare('SELECT COUNT(*) FROM leads WHERE created_at LIKE ? AND deleted_at IS NULL');$s->execute([$d.'%']);$days[]=['day'=>$d,'count'=>(int)$s->fetchColumn()];}
         $sources=db()->query("SELECT source,COUNT(*) count FROM leads WHERE deleted_at IS NULL GROUP BY source ORDER BY count DESC LIMIT 5")->fetchAll();
-        jsonOut(['ok'=>true,'counts'=>$counts,'days'=>$days,'sources'=>$sources,'published'=>pageConfig(),'policy'=>policyConfig(),'client'=>array_diff_key(clientInfo(),['ip'=>true]),'audit_count'=>(int)db()->query('SELECT COUNT(*) FROM audit')->fetchColumn(),'traffic'=>visitSummary()]);
+        jsonOut(['ok'=>true,'counts'=>$counts,'days'=>$days,'sources'=>$sources,'published'=>pageConfig(),'pixel'=>pixelConfig(),'policy'=>policyConfig(),'client'=>array_diff_key(clientInfo(),['ip'=>true]),'audit_count'=>(int)db()->query('SELECT COUNT(*) FROM audit')->fetchColumn(),'traffic'=>visitSummary()]);
+    }
+    if($action==='pixel_settings') {
+        if($_SERVER['REQUEST_METHOD']==='GET')jsonOut(['ok'=>true,'pixel'=>pixelConfig()]);
+        if($_SERVER['REQUEST_METHOD']!=='POST')fail('Method not allowed',405);
+        $v=body();
+        if(array_diff(array_keys($v),['pixelId','verifyCode']))fail('仅接受 Pixel ID 和域名验证码',422);
+        $p=pixelConfig();
+        foreach(['pixelId'=>'/^[0-9]{5,30}$/D','verifyCode'=>'/^[a-zA-Z0-9_-]{1,128}$/D'] as $key=>$pattern) {
+            if(!array_key_exists($key,$v))continue;
+            if(!is_string($v[$key]))fail('配置必须是文本',422);
+            $value=trim($v[$key]);
+            if($value!==''&&!preg_match($pattern,$value))fail($key==='pixelId'?'Pixel ID 应为 5–30 位数字，不要粘贴代码':'域名验证码格式不正确',422);
+            $p[$key]=$value;
+        }
+        putSetting('facebook_pixel',['pixelId'=>$p['pixelId'],'verifyCode'=>$p['verifyCode']]);
+        audit('update_pixel_settings');jsonOut(['ok'=>true,'pixel'=>pixelConfig()]);
     }
     if($action==='visits') jsonOut(visitRows((int)($_GET['days']??7),(string)($_GET['state']??''),(int)($_GET['page']??1)));
     if($action==='leads'||$action==='export') {
