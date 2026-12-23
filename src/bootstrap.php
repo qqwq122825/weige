@@ -77,14 +77,14 @@ function setting(string $key, $fallback = null) {
 }
 function putSetting(string $key, $value): void { db()->prepare('INSERT INTO settings VALUES (?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value')->execute([$key, json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]); }
 function pageConfig(bool $draft = false): array { return array_merge(defaults(), setting($draft ? 'draft' : 'published', [])); }
-// Configuration only: this health-consultation site must not send visitor/lead data to Meta.
 function pixelConfig(): array {
     $stored=setting('facebook_pixel',[]);
     if(!is_array($stored))$stored=[];
     $id=$stored['pixelId']??''; $verify=$stored['verifyCode']??'';
-    return ['pixelId'=>is_string($id)&&preg_match('/^[0-9]{5,30}$/D',$id)?$id:'',
+    $pixelId=is_string($id)&&preg_match('/^[0-9]{5,30}$/D',$id)?$id:'';
+    return ['pixelId'=>$pixelId,
         'verifyCode'=>is_string($verify)&&preg_match('/^[a-zA-Z0-9_-]{1,128}$/D',$verify)?$verify:'',
-        'trackingEnabled'=>false];
+        'trackingEnabled'=>$pixelId!==''];
 }
 function policyConfig(): array { return array_merge(['enabled' => true, 'country' => 'KR', 'korean_only' => false, 'mobile_only' => false, 'redirect' => 'https://www.google.com/'], setting('policy', [])); }
 function audit(string $action, string $target = ''): void { db()->prepare('INSERT INTO audit(action,target,created_at) VALUES (?,?,?)')->execute([$action, $target, now()]); }
@@ -102,7 +102,7 @@ function csrf(): void { startAdmin(); if (!hash_equals($_SESSION['csrf'], $_SERV
 function securityHeaders(): void {
     header('X-Content-Type-Options: nosniff'); header('X-Frame-Options: SAMEORIGIN'); header('Referrer-Policy: no-referrer');
     header("Permissions-Policy: camera=(), microphone=(), geolocation=()");
-    header("Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.daisies.top https://cdn1.daisies.top https://cube.elemecdn.com; connect-src 'self' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'self'; form-action 'self'; base-uri 'self'");
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' https://connect.facebook.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com https://cdn.daisies.top https://cdn1.daisies.top https://cube.elemecdn.com; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'self'; form-action 'self'; base-uri 'self'");
 }
 function jsonOut($value, int $status = 200): never { http_response_code($status); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); exit; }
 function fail(string $message, int $status = 400): never { jsonOut(['ok' => false, 'message' => $message], $status); }
