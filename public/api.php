@@ -47,9 +47,9 @@ try {
         [$where,$args]=$filter();$s=db()->prepare('SELECT COUNT(*) FROM leads WHERE '.$where);$s->execute($args);$count=(int)$s->fetchColumn();
         $page=max(1,(int)($_GET['page']??1));$limit=$action==='export'?5000:10;
         $s=db()->prepare('SELECT * FROM leads WHERE '.$where.' ORDER BY id DESC LIMIT '.$limit.' OFFSET '.($action==='export'?0:($page-1)*10));$s->execute($args);$rows=[];
-        foreach($s as $r){$p=unseal($r['payload']);$r['name']=mb_substr($p['name'],0,1).'**';$r['phone']=substr($p['phone'],0,3).' **** '.substr($p['phone'],-4);$r['age_band']=intdiv((int)$p['age'],10)*10;unset($r['payload'],$r['phone_hash'],$r['name_hash'],$r['last4_hash'],$r['request_id']);$rows[]=$r;}
+        foreach($s as $r){$p=unseal($r['payload']);$r['name']=$action==='export'?$p['name']:mb_substr($p['name'],0,1).'**';$r['phone']=$action==='export'?$p['phone']:substr($p['phone'],0,3).' **** '.substr($p['phone'],-4);$r['age_band']=intdiv((int)$p['age'],10)*10;unset($r['payload'],$r['phone_hash'],$r['name_hash'],$r['last4_hash'],$r['request_id']);$rows[]=$r;}
         if($action==='export'){
-            audit('export_masked',(string)count($rows));header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="oncare-masked-leads.csv"');header('Cache-Control: no-store');echo "\xEF\xBB\xBF";$out=fopen('php://output','w');fputcsv($out,['ID','姓名（脱敏）','电话（脱敏）','状态','来源','创建时间','演示数据'],',','"','');
+            audit('export_private',(string)count($rows));header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="oncare-leads.csv"');header('Cache-Control: no-store');echo "\xEF\xBB\xBF";$out=fopen('php://output','w');fputcsv($out,['ID','姓名','电话','状态','来源','创建时间','演示数据'],',','"','');
             foreach($rows as $r){$v=[$r['id'],$r['name'],$r['phone'],$r['status'],$r['source'],$r['created_at'],$r['is_demo']?'DEMO':''];$v=array_map(fn($x)=>preg_match('/^[=+@\-\t\r]/',(string)$x)?"'".$x:$x,$v);fputcsv($out,$v,',','"','');}exit;
         }
         jsonOut(['ok'=>true,'items'=>$rows,'count'=>$count,'page'=>$page,'pages'=>(int)ceil($count/10)]);
