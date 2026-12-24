@@ -54,3 +54,6 @@ Nginx 在该站点 server 块中包含 `config/nginx-routes.conf.example` 对应
 测试：`python3 tests/lead-dedup.py`、`python3 tests/lead-dedup-http.py`、`node tests/lead-dedup-ui.cjs`。
 
 线索表使用独立 ID、咨询人、手机号、跟进状态、提交情况、来源、提交时间和操作列。ID 来自主记录而非分页序号；同手机号跨日再次提交仍保留一行和原 ID，次数累加，首次时间不变，最近时间更新并按最近提交倒序。已联系用户不会因再次提交重置为待联系，原备注保留。检查：`node tests/lead-table.cjs`、`python3 tests/lead-repeat-day.py`。
+
+## Kakao ID 选填联系方式
+落地页两处表单均在手机号下增加 `5. Kakao ID`，选填、不替代手机号，最长 50 个字符。字段随表单提交，保存在现有加密载荷中；后台手机号下、详情及 CSV 可查看，旧记录显示未填写。同手机号再次提交非空 Kakao ID 时更新该联系方式，留空不清除已有值；手机号去重、跟进状态及备注不受影响。隐私说明同步列出可选 Kakao ID。检查：`python3 tests/kakao-id.py`、`python3 tests/kakao-id-http.py`。

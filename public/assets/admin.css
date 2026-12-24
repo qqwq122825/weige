@@ -18,3 +18,5 @@ body{font-size:17px}.nav-item{font-size:17px}.panel-head h2{font-size:19px}.page
 
 /* Lead table: stable IDs, independent follow-up/submission columns, and two-line timestamps. */
 #lead-table .lead-records-table{min-width:1160px}#lead-table .lead-records-table th,#lead-table .lead-records-table td{padding:15px 16px}#lead-table .lead-id{font-variant-numeric:tabular-nums;color:#657263;font-weight:600;min-width:65px}#lead-table .lead-person-cell{min-width:130px}#lead-table .lead-phone-cell{font-variant-numeric:tabular-nums}#lead-table .lead-submission-cell{min-width:190px;max-width:260px}.lead-submission-tags{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;white-space:normal}.first-submit-label{font-size:13px;color:#657263}.lead-time-cell{font-variant-numeric:tabular-nums}.lead-time-line{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.7}.lead-time-label{font-size:12px;color:#657263;flex-shrink:0}.lead-first-time{font-size:13px;color:#657263;margin-top:3px}#lead-table .lead-records-table tbody tr:hover{background:#fafbf8}
+
+#lead-table .lead-kakao{white-space:normal;overflow-wrap:anywhere;max-width:190px}

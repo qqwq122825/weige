@@ -50,9 +50,9 @@ try {
         $s=db()->prepare('SELECT * FROM ('.$leadBase.') WHERE '.$where.' ORDER BY grouped_last_submitted_at DESC,id DESC LIMIT '.$limit.' OFFSET '.($action==='export'?0:($page-1)*10));$s->execute($args);$rows=[];
         foreach($s as $r)$rows[]=leadForAdmin($r);
         if($action==='export'){
-            audit('export_private',(string)count($rows));header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="oncare-leads.csv"');header('Cache-Control: no-store');echo "\xEF\xBB\xBF";$out=fopen('php://output','w');fputcsv($out,['ID','姓名','电话','状态','来源','创建时间','提交次数','最近提交时间','演示数据'],',','"','');
+            audit('export_private',(string)count($rows));header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="oncare-leads.csv"');header('Cache-Control: no-store');echo "\xEF\xBB\xBF";$out=fopen('php://output','w');fputcsv($out,['ID','姓名','电话','Kakao ID','状态','来源','创建时间','提交次数','最近提交时间','演示数据'],',','"','');
             $statusLabels=['new'=>'待联系','contacted'=>'已联系','qualified'=>'已添加','invalid'=>'无效线索'];
-            foreach($rows as $r){$v=[$r['id'],$r['name'],$r['phone'],$statusLabels[$r['status']]??$r['status'],$r['source'],$r['first_submitted_at'],$r['submit_count'],$r['last_submitted_at'],$r['is_demo']?'DEMO':''];$v=array_map(fn($x)=>preg_match('/^[=+@\-\t\r]/',(string)$x)?"'".$x:$x,$v);fputcsv($out,$v,',','"','');}exit;
+            foreach($rows as $r){$v=[$r['id'],$r['name'],$r['phone'],$r['kakao_id'],$statusLabels[$r['status']]??$r['status'],$r['source'],$r['first_submitted_at'],$r['submit_count'],$r['last_submitted_at'],$r['is_demo']?'DEMO':''];$v=array_map(fn($x)=>preg_match('/^[=+@\-\t\r]/',(string)$x)?"'".$x:$x,$v);fputcsv($out,$v,',','"','');}exit;
         }
         jsonOut(['ok'=>true,'items'=>$rows,'count'=>$count,'page'=>$page,'pages'=>(int)ceil($count/10)]);
     }

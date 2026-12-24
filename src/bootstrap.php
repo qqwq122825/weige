@@ -279,7 +279,7 @@ function leadGroupedSql(): string {
         LEFT JOIN names n ON n.phone_hash=g.phone_hash AND n.is_demo=g.is_demo";
 }
 function leadForAdmin(array $row): array {
-    $p=unseal($row['payload']);$row['name']=$p['name'];$row['phone']=$p['phone'];$row['age']=(int)$p['age'];
+    $p=unseal($row['payload']);$row['name']=$p['name'];$row['phone']=$p['phone'];$row['age']=(int)$p['age'];$row['kakao_id']=(string)($p['kakao_id']??'');
     $row['submit_count']=max(1,(int)$row['grouped_submit_count']);$row['last_submitted_at']=$row['grouped_last_submitted_at'];
     $row['submit_ip_count']=(int)$row['submit_ip_count'];$row['submit_name_count']=(int)$row['submit_name_count'];
     unset($row['payload'],$row['phone_hash'],$row['name_hash'],$row['last4_hash'],$row['request_id'],$row['dedup_key'],$row['grouped_submit_count'],$row['grouped_last_submitted_at']);
@@ -299,6 +299,8 @@ function createLead(array $v): array {
     if (mb_strlen($name) < 1 || mb_strlen($name) > 30 || preg_match('/[<>\x00-\x1f]/u',$name)) fail('이름을 확인해 주세요.', 422);
     if ($age === false || $age < 18 || $age > 99) fail('만 18세 이상만 신청할 수 있습니다.', 422);
     if (!preg_match('/^010[0-9]{8}$/', $phone)) fail('010으로 시작하는 11자리 번호를 입력해 주세요.', 422);
+    $kakao=$v['KakaoID']??'';if(!is_string($kakao))fail('카카오 ID를 확인해 주세요.',422);$kakao=trim($kakao);
+    if(mb_strlen($kakao)>50||preg_match('/[<>\x00-\x1f\x7f]/u',$kakao))fail('카카오 ID를 50자 이내로 입력해 주세요.',422);
     if (($v['consent'] ?? false) !== true) fail('개인정보 수집·이용 동의가 필요합니다.', 422);
     $symptoms = $v['symptoms'] ?? []; $allowed = ['erection','ejaculation','condition','size','urinary'];
     if (!is_array($symptoms) || array_diff($symptoms,$allowed) || count($symptoms)>5) fail('상담 항목을 확인해 주세요.',422);
@@ -307,7 +309,7 @@ function createLead(array $v): array {
     if($accepted=acceptedLeadRequest($request))return $accepted;
     $info = clientInfo(); if (!rate('form:' . $info['ip'],10,600)) fail('잠시 후 다시 시도해 주세요.',429);
     $utm = []; foreach (['utm_source','utm_medium','utm_campaign','utm_content','utm_term'] as $key) $utm[$key] = mb_substr(preg_replace('/[\x00-\x1f<>]/u','',(string)($v[$key] ?? '')),0,80);
-    $payload = ['name'=>$name,'age'=>$age,'phone'=>$phone,'symptoms'=>array_values(array_unique($symptoms)), 'notes'=>'', 'consent'=>true, 'sensitive_consent'=>($v['sensitive_consent']??false)===true, 'consent_version'=>$c['version'], 'retention_days'=>(int)$c['retention'], 'utm'=>$utm];
+    $payload = ['name'=>$name,'age'=>$age,'phone'=>$phone,'kakao_id'=>$kakao,'symptoms'=>array_values(array_unique($symptoms)), 'notes'=>'', 'consent'=>true, 'sensitive_consent'=>($v['sensitive_consent']??false)===true, 'consent_version'=>$c['version'], 'retention_days'=>(int)$c['retention'], 'utm'=>$utm];
     $packed=@inet_pton((string)$info['ip']);
     $identity=fingerprint('lead-phone:'.(DEMO?'demo':'production').':'.$phone);
     $ipHash=$packed===false?'':fingerprint('lead-submit-ip:'.inet_ntop($packed));
@@ -320,9 +322,11 @@ function createLead(array $v): array {
         $s=$db->prepare('SELECT id FROM leads WHERE phone_hash=? AND is_demo=? ORDER BY (dedup_key=?) DESC,(deleted_at IS NOT NULL),id LIMIT 1');$s->execute([fingerprint($phone),DEMO?1:0,$identity]);$existing=$s->fetchColumn();
         if($existing!==false) {
             $id=(int)$existing;
-            // Preserve original consent/retention, personal details, follow-up status and notes.
+            $q=$db->prepare('SELECT payload FROM leads WHERE id=?');$q->execute([$id]);$contactPayload=(string)$q->fetchColumn();
+            if($kakao!==''){$previous=unseal($contactPayload);$previous['kakao_id']=$kakao;$contactPayload=seal($previous);}
+            // Preserve original consent/retention, personal details, follow-up status and notes; only non-empty Kakao ID is refreshed.
             // A fresh genuine submit restores an archived contact rather than creating a second copy.
-            $db->prepare('UPDATE leads SET dedup_key=?,submit_count=submit_count+1,last_submitted_at=?,updated_at=?,deleted_at=NULL WHERE id=?')->execute([$identity,$timestamp,$timestamp,$id]);
+            $db->prepare('UPDATE leads SET dedup_key=?,payload=?,submit_count=submit_count+1,last_submitted_at=?,updated_at=?,deleted_at=NULL WHERE id=?')->execute([$identity,$contactPayload,$timestamp,$timestamp,$id]);
         } else {
             $sql='INSERT INTO leads(request_id,payload,phone_hash,name_hash,last4_hash,source,campaign,country,language,device,browser,is_demo,created_at,updated_at,dedup_key,submit_count,last_submitted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)';
             $db->prepare($sql)->execute([$request,seal($payload),fingerprint($phone),fingerprint($name),fingerprint(substr($phone,-4)),$utm['utm_source']?:'direct',$utm['utm_campaign'],$info['country'],$info['language'],$info['device'],$info['browser'],DEMO?1:0,$timestamp,$timestamp,$identity,$timestamp]);
