@@ -12,4 +12,8 @@ assert.match(call('visitTime("2026-12-11 23:25:42")'),/22:25:42/);
 assert.equal(call('visitTime("broken")'),'—');
 for(const text of ['E(visitPlace(r))','E(visitDevice(r))','E(visitSource(r.sources))','E(visitTime(r.last_seen))','历史脱敏 IP','已填写','未填写'])assert(src.includes(text),text);
 assert(!src.includes('${E(r.countries)} · ${E(r.id)}'));
+assert.equal(call('visitStatus({filled:0,state:"filtered"}).label'),'已过滤');
+assert.equal(call('visitStatus({filled:1,state:"filtered"}).label'),'已填写');
+assert.equal(call('visitStatus({filled:0,state:"unfilled"}).label'),'未填写');
+assert(src.includes("'filtered':'已过滤'"));
 console.log('PASS reference display: 韩国 / 日本 / 未知; 手机 / Android / Chrome; 直接访问; 23:25 KST -> 22:25 Beijing; historical masks; escaped renderers; 已填写 unchanged');

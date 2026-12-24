@@ -6,7 +6,7 @@ data=Path(tempfile.mkdtemp(prefix='visit-display-'));env=dict(os.environ,APP_ENV
 # Start with the actual old schema, not an already-migrated database.
 c=sqlite3.connect(data/'app.sqlite');c.executescript("CREATE TABLE visit_stats (visitor_hash TEXT NOT NULL, day TEXT NOT NULL, ip_masked TEXT NOT NULL, country TEXT NOT NULL, language TEXT NOT NULL, device TEXT NOT NULL, browser TEXT NOT NULL, source TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, filled INTEGER NOT NULL DEFAULT 0, first_seen TEXT NOT NULL, last_seen TEXT NOT NULL, is_demo INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(visitor_hash,day)); INSERT INTO visit_stats VALUES ('legacy',date('now'),'198.51.*.*','JP','ja','desktop','Chrome','direct',2,0,date('now')||' 01:00:00',date('now')||' 01:01:00',0);");c.commit();c.close()
 def php(code):
- r=subprocess.run(['php','-r','require '+json.dumps(str(root/'src/bootstrap.php'))+';'+code],env=env,capture_output=True,text=True);assert r.returncode==0,r.stderr;return json.loads(r.stdout)
+ r=subprocess.run(['php','-r','require '+json.dumps(str(root/'src/bootstrap.php'),ensure_ascii=False)+';'+code],env=env,capture_output=True,text=True);assert r.returncode==0,r.stderr;return json.loads(r.stdout)
 try:
  server={'REMOTE_ADDR':'173.245.48.1','HTTP_CF_CONNECTING_IP':'203.0.113.25','HTTP_CF_IPCOUNTRY':'KR','HTTP_CF_REGION':'Seoul','HTTP_CF_IPCITY':'%EC%84%9C%EC%9A%B8','HTTP_USER_AGENT':'Mozilla/5.0 (Linux; Android 14) Mobile Chrome/130','HTTP_ACCEPT_LANGUAGE':'ko'}
  encoded=json.dumps(server)

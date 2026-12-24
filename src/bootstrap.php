@@ -209,16 +209,25 @@ function visitSummary(int $days=7): array {
     return ['days'=>$days,'start'=>$start,'counts'=>$counts,'today_views'=>(int)$today['views'],'today_filled'=>(int)$today['filled'],'fill_rate'=>$counts['unique_ips']?round(100*$counts['filled_ips']/$counts['unique_ips'],1):0,'series'=>$series,'retention'=>max(1,min(90,(int)pageConfig()['retention']))];
 }
 function visitRows(int $days=7, string $state='', int $page=1): array {
-    [$days,$start]=visitPeriod($days);$page=max(1,$page);$state=in_array($state,['filled','unfilled'],true)?$state:'';
-    $having='SUM(views)>0'.($state==='filled'?' AND SUM(filled)>0':($state==='unfilled'?' AND SUM(filled)=0':''));
-    $group='SELECT visitor_hash,MAX(ip_masked) ip,MAX(ip_encrypted) ip_encrypted,GROUP_CONCAT(DISTINCT NULLIF(region,\'\')) regions,GROUP_CONCAT(DISTINCT NULLIF(city,\'\')) cities,GROUP_CONCAT(DISTINCT NULLIF(os,\'\')) oses,MIN(first_seen) first_seen,MAX(last_seen) last_seen,SUM(views) views,SUM(filled) filled,GROUP_CONCAT(DISTINCT country) countries,GROUP_CONCAT(DISTINCT device) devices,GROUP_CONCAT(DISTINCT browser) browsers,GROUP_CONCAT(DISTINCT source) sources,MAX(is_demo) is_demo FROM visit_stats WHERE day>=? GROUP BY visitor_hash HAVING '.$having;
+    [$days,$start]=visitPeriod($days);$page=max(1,$page);$state=in_array($state,['filled','unfilled','filtered'],true)?$state:'';
+    // Classify stored daily metadata under CURRENT policy, not historical redirect events.
+    // Keep successful submissions primary; mixed histories remain unfilled if any daily row qualifies.
+    $policy=policyConfig();$allowed='1';
+    if($policy['enabled']) {
+        $allowed="country='KR'";
+        if($policy['korean_only'])$allowed.=" AND language='ko'";
+        if($policy['mobile_only'])$allowed.=" AND device='mobile'";
+    }
+    $stateSql="CASE WHEN SUM(filled)>0 THEN 'filled' WHEN SUM(CASE WHEN (".$allowed.") THEN views ELSE 0 END)=0 THEN 'filtered' ELSE 'unfilled' END";
+    $having='SUM(views)>0'.($state!==''?" AND (".$stateSql.")='".$state."'":'');
+    $group='SELECT visitor_hash,MAX(ip_masked) ip,MAX(ip_encrypted) ip_encrypted,GROUP_CONCAT(DISTINCT NULLIF(region,\'\')) regions,GROUP_CONCAT(DISTINCT NULLIF(city,\'\')) cities,GROUP_CONCAT(DISTINCT NULLIF(os,\'\')) oses,MIN(first_seen) first_seen,MAX(last_seen) last_seen,SUM(views) views,SUM(filled) filled,'.$stateSql.' state,GROUP_CONCAT(DISTINCT country) countries,GROUP_CONCAT(DISTINCT device) devices,GROUP_CONCAT(DISTINCT browser) browsers,GROUP_CONCAT(DISTINCT source) sources,MAX(is_demo) is_demo FROM visit_stats WHERE day>=? GROUP BY visitor_hash HAVING '.$having;
     $q=db()->prepare('SELECT COUNT(*) FROM ('.$group.')');$q->execute([$start]);$total=(int)$q->fetchColumn();$pages=max(1,(int)ceil($total/20));$page=min($page,$pages);
     $q=db()->prepare($group.' ORDER BY last_seen DESC,visitor_hash LIMIT 20 OFFSET '.(($page-1)*20));$q->execute([$start]);$items=[];
     foreach($q as $row){
         $row['id']=substr($row['visitor_hash'],0,10);$row['ip_complete']=false;
         if($row['ip_encrypted']!=='')try{$full=unseal($row['ip_encrypted'])['ip']??'';if(filter_var($full,FILTER_VALIDATE_IP)){$row['ip']=$full;$row['ip_complete']=true;}}catch(Throwable $e){error_log('VISIT_STATS: IP display unavailable');}
         unset($row['visitor_hash'],$row['ip_encrypted']);
-        foreach(['views','filled','is_demo'] as $key)$row[$key]=(int)$row[$key];$row['state']=$row['filled']>0?'filled':'unfilled';$items[]=$row;
+        foreach(['views','filled','is_demo'] as $key)$row[$key]=(int)$row[$key];$items[]=$row;
     }
     return ['ok'=>true,'items'=>$items,'count'=>$total,'page'=>$page,'pages'=>$pages,'summary'=>visitSummary($days)];
 }

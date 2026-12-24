@@ -6,10 +6,10 @@ root=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve(
 observe='--observe' in sys.argv
 data=Path(tempfile.mkdtemp(prefix='all-arrivals-'));env=dict(os.environ,APP_ENV='production',APP_DATA_DIR=str(data),APP_ADMIN_PATH='/office-test')
 def php(code):
- r=subprocess.run(['php','-r','require '+json.dumps(str(root/'src/bootstrap.php'))+';'+code],env=env,capture_output=True,text=True);assert r.returncode==0,r.stderr;return r.stdout
+ r=subprocess.run(['php','-r','require '+json.dumps(str(root/'src/bootstrap.php'),ensure_ascii=False)+';'+code],env=env,capture_output=True,text=True);assert r.returncode==0,r.stderr;return r.stdout
 php('$p=policyConfig();$p["enabled"]=true;$p["mobile_only"]=true;putSetting("policy",$p);')
 router=data/'router.php'
-router.write_text('<?php\n$_SERVER["REMOTE_ADDR"]="173.245.48.1";\nrequire '+json.dumps(str(root/'public/index.php'))+';\n')
+router.write_text('<?php\n$_SERVER["REMOTE_ADDR"]="173.245.48.1";\nrequire '+json.dumps(str(root/'public/index.php'),ensure_ascii=False)+';\n')
 sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1];sock.close();base=f'http://127.0.0.1:{port}'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kw):return None
@@ -37,7 +37,7 @@ try:
   ('/?utm_source=campaign-cn','192.0.2.1','CN','GET',{},'Mobile Chrome')]:
   status,body,headers=req(path,ip,country,method,extra,ua);results.append(status)
   if status==302:assert headers.get('Location')=='https://www.google.com/'
- d=summary();before=d['summary']['counts']
+ d=summary();before=d['summary']['counts'];visit_filtered_count=json.loads(php('echo json_encode(visitRows(7,"filtered"));'))['count']
  # Non-landing paths cannot pollute advertising arrivals.
  for path in ['/office-test','/office-test/preview','/office-test/api?action=visits','/api?action=form_token','/assets/landing.css','/nonexistent']:
   req(path,ip='192.0.2.99',country='KR')
@@ -48,10 +48,13 @@ try:
  if not observe:
   assert before['total_views']==8 and before['unique_ips']==7 and before['filled_ips']==0
   rows={r['sources']:r for r in d['items']}
-  assert rows['campaign-cn']['views']==2 and all(r['state']=='unfilled' for r in d['items'])
+  assert rows['campaign-cn']['views']==2
+  assert all(rows[k]['state']=='filtered' for k in ['campaign-cn','campaign-us','campaign-unknown','campaign-desktop','campaign-head'])
+  assert all(rows[k]['state']=='unfilled' for k in ['campaign-kr','campaign-prefetch'])
+  assert visit_filtered_count==5
   assert rows['campaign-head']['views']==1 and rows['campaign-prefetch']['views']==1
   assert all(r['ip'].startswith('192.0.2.') and r['ip_complete'] for r in d['items'])
-  print('PASS all arrivals: denied/unknown/desktop/HEAD/prefetch recorded; repeats increment views, not unique IPs; source and unfilled status retained; routing unchanged')
+  print('PASS all arrivals: denied/unknown/desktop/HEAD/prefetch recorded; repeats increment views, not unique IPs; source retained; current-policy filtered states shown; routing unchanged')
 finally:
  server.terminate();server.wait(timeout=5);log.seek(0);errors=log.read().decode();log.close();shutil.rmtree(data)
  assert not any(s in errors for s in ['Fatal error','VISIT_STATS:','ONCARE:']),errors
