@@ -50,7 +50,8 @@ try {
         foreach($s as $r){$p=unseal($r['payload']);$r['name']=$p['name'];$r['phone']=$p['phone'];$r['age']=(int)$p['age'];unset($r['payload'],$r['phone_hash'],$r['name_hash'],$r['last4_hash'],$r['request_id']);$rows[]=$r;}
         if($action==='export'){
             audit('export_private',(string)count($rows));header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="oncare-leads.csv"');header('Cache-Control: no-store');echo "\xEF\xBB\xBF";$out=fopen('php://output','w');fputcsv($out,['ID','姓名','电话','状态','来源','创建时间','演示数据'],',','"','');
-            foreach($rows as $r){$v=[$r['id'],$r['name'],$r['phone'],$r['status'],$r['source'],$r['created_at'],$r['is_demo']?'DEMO':''];$v=array_map(fn($x)=>preg_match('/^[=+@\-\t\r]/',(string)$x)?"'".$x:$x,$v);fputcsv($out,$v,',','"','');}exit;
+            $statusLabels=['new'=>'待联系','contacted'=>'已联系','qualified'=>'已添加','invalid'=>'无效线索'];
+            foreach($rows as $r){$v=[$r['id'],$r['name'],$r['phone'],$statusLabels[$r['status']]??$r['status'],$r['source'],$r['created_at'],$r['is_demo']?'DEMO':''];$v=array_map(fn($x)=>preg_match('/^[=+@\-\t\r]/',(string)$x)?"'".$x:$x,$v);fputcsv($out,$v,',','"','');}exit;
         }
         jsonOut(['ok'=>true,'items'=>$rows,'count'=>$count,'page'=>$page,'pages'=>(int)ceil($count/10)]);
     }
