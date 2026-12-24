@@ -24,7 +24,7 @@ function db(): PDO {
     $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;');
     $db->exec("CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS admins (username TEXT PRIMARY KEY, password TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT UNIQUE NOT NULL, payload TEXT NOT NULL, phone_hash TEXT NOT NULL, name_hash TEXT NOT NULL, last4_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', source TEXT NOT NULL, campaign TEXT NOT NULL, country TEXT NOT NULL, language TEXT NOT NULL, device TEXT NOT NULL, browser TEXT NOT NULL, is_demo INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT);
+        CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT UNIQUE NOT NULL, payload TEXT NOT NULL, phone_hash TEXT NOT NULL, name_hash TEXT NOT NULL, last4_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', source TEXT NOT NULL, campaign TEXT NOT NULL, country TEXT NOT NULL, language TEXT NOT NULL, device TEXT NOT NULL, browser TEXT NOT NULL, is_demo INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT, dedup_key TEXT NOT NULL DEFAULT '', submit_count INTEGER NOT NULL DEFAULT 1, last_submitted_at TEXT NOT NULL DEFAULT '');
         CREATE INDEX IF NOT EXISTS lead_created ON leads(created_at);
         CREATE INDEX IF NOT EXISTS lead_status ON leads(status,deleted_at);
         CREATE INDEX IF NOT EXISTS lead_phone ON leads(phone_hash);
@@ -42,6 +42,30 @@ function db(): PDO {
         try {
             $existing=array_column($db->query('PRAGMA table_info(visit_stats)')->fetchAll(),'name');
             foreach($visitColumns as $column)if(!in_array($column,$existing,true))$db->exec("ALTER TABLE visit_stats ADD COLUMN $column TEXT NOT NULL DEFAULT ''");
+            $db->exec('COMMIT');
+        } catch(Throwable $e) { $db->exec('ROLLBACK');throw $e; }
+    }
+    // Preserve old rows and consent records; phone grouping is logical, never guess historical IPs.
+    $leadColumns=['dedup_key'=>"TEXT NOT NULL DEFAULT ''",'submit_count'=>'INTEGER NOT NULL DEFAULT 1','last_submitted_at'=>"TEXT NOT NULL DEFAULT ''"];
+    $existing=array_column($db->query('PRAGMA table_info(leads)')->fetchAll(),'name');
+    if(array_diff(array_keys($leadColumns),$existing)) {
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            $existing=array_column($db->query('PRAGMA table_info(leads)')->fetchAll(),'name');
+            foreach($leadColumns as $column=>$definition)if(!in_array($column,$existing,true))$db->exec("ALTER TABLE leads ADD COLUMN $column $definition");
+            $db->exec("UPDATE leads SET last_submitted_at=created_at WHERE last_submitted_at=''");
+            $db->exec('COMMIT');
+        } catch(Throwable $e) { $db->exec('ROLLBACK');throw $e; }
+    }
+    $db->exec("CREATE UNIQUE INDEX IF NOT EXISTS lead_phone_identity ON leads(dedup_key) WHERE dedup_key<>'';
+        CREATE TABLE IF NOT EXISTS lead_requests (request_id TEXT PRIMARY KEY, lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE, is_new INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, ip_hash TEXT NOT NULL DEFAULT '', name_hash TEXT NOT NULL DEFAULT '');
+        CREATE INDEX IF NOT EXISTS lead_requests_lead ON lead_requests(lead_id);");
+    $requestColumns=array_column($db->query('PRAGMA table_info(lead_requests)')->fetchAll(),'name');
+    if(array_diff(['ip_hash','name_hash'],$requestColumns)) {
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            $requestColumns=array_column($db->query('PRAGMA table_info(lead_requests)')->fetchAll(),'name');
+            foreach(['ip_hash','name_hash'] as $column)if(!in_array($column,$requestColumns,true))$db->exec("ALTER TABLE lead_requests ADD COLUMN $column TEXT NOT NULL DEFAULT ''");
             $db->exec('COMMIT');
         } catch(Throwable $e) { $db->exec('ROLLBACK');throw $e; }
     }
@@ -232,6 +256,41 @@ function visitRows(int $days=7, string $state='', int $page=1): array {
     return ['ok'=>true,'items'=>$items,'count'=>$total,'page'=>$page,'pages'=>$pages,'summary'=>visitSummary($days)];
 }
 
+// One admin user per normalized phone, while keeping original legacy consent/follow-up rows intact.
+// Unknown historical IPs remain unknown; only verified new submissions contribute IP/name markers.
+function leadGroupedSql(): string {
+    return "WITH groups AS (
+        SELECT phone_hash,is_demo,COALESCE(MIN(CASE WHEN deleted_at IS NULL THEN id END),MIN(id)) canonical_id,
+            SUM(submit_count) grouped_submit_count,MIN(created_at) first_submitted_at,
+            MAX(COALESCE(NULLIF(last_submitted_at,''),created_at)) grouped_last_submitted_at
+        FROM leads GROUP BY phone_hash,is_demo
+    ), ips AS (
+        SELECT l.phone_hash,l.is_demo,COUNT(DISTINCT NULLIF(r.ip_hash,'')) submit_ip_count
+        FROM leads l JOIN lead_requests r ON r.lead_id=l.id GROUP BY l.phone_hash,l.is_demo
+    ), names AS (
+        SELECT phone_hash,is_demo,COUNT(DISTINCT name_hash) submit_name_count FROM (
+            SELECT phone_hash,is_demo,name_hash FROM leads
+            UNION ALL SELECT l.phone_hash,l.is_demo,r.name_hash FROM leads l JOIN lead_requests r ON r.lead_id=l.id WHERE r.name_hash<>''
+        ) GROUP BY phone_hash,is_demo
+    ) SELECT l.*,g.grouped_submit_count,g.first_submitted_at,g.grouped_last_submitted_at,
+        COALESCE(i.submit_ip_count,0) submit_ip_count,COALESCE(n.submit_name_count,1) submit_name_count
+        FROM groups g JOIN leads l ON l.id=g.canonical_id
+        LEFT JOIN ips i ON i.phone_hash=g.phone_hash AND i.is_demo=g.is_demo
+        LEFT JOIN names n ON n.phone_hash=g.phone_hash AND n.is_demo=g.is_demo";
+}
+function leadForAdmin(array $row): array {
+    $p=unseal($row['payload']);$row['name']=$p['name'];$row['phone']=$p['phone'];$row['age']=(int)$p['age'];
+    $row['submit_count']=max(1,(int)$row['grouped_submit_count']);$row['last_submitted_at']=$row['grouped_last_submitted_at'];
+    $row['submit_ip_count']=(int)$row['submit_ip_count'];$row['submit_name_count']=(int)$row['submit_name_count'];
+    unset($row['payload'],$row['phone_hash'],$row['name_hash'],$row['last4_hash'],$row['request_id'],$row['dedup_key'],$row['grouped_submit_count'],$row['grouped_last_submitted_at']);
+    return $row;
+}
+// Request retries are idempotent, independently of phone-based contact merging.
+function acceptedLeadRequest(string $request): ?array {
+    $s=db()->prepare('SELECT 1 FROM leads WHERE request_id=? UNION ALL SELECT 1 FROM lead_requests WHERE request_id=? LIMIT 1');
+    $s->execute([$request,$request]);$row=$s->fetch();
+    return $row===false?null:['ok'=>true,'message'=>'접수가 완료되었습니다.'];
+}
 function createLead(array $v): array {
     $c = pageConfig(); if (!DEMO && !$c['enabled']) fail('현재 상담 접수가 일시 중지되어 있습니다.', 503);
     if (!validToken((string)($v['token'] ?? ''))) fail('페이지를 새로고침한 후 다시 시도해 주세요.', 403);
@@ -245,17 +304,35 @@ function createLead(array $v): array {
     if (!is_array($symptoms) || array_diff($symptoms,$allowed) || count($symptoms)>5) fail('상담 항목을 확인해 주세요.',422);
     if ($symptoms && ($v['sensitive_consent'] ?? false) !== true) fail('건강 관련 항목에는 별도 동의가 필요합니다.',422);
     $request = (string)($v['request_id'] ?? ''); if (!preg_match('/^[a-zA-Z0-9-]{16,64}$/',$request)) fail('요청 식별자가 올바르지 않습니다.',422);
-    $s = db()->prepare('SELECT id FROM leads WHERE request_id=?'); $s->execute([$request]); if ($s->fetchColumn()) return ['ok'=>true,'message'=>'접수가 완료되었습니다.'];
+    if($accepted=acceptedLeadRequest($request))return $accepted;
     $info = clientInfo(); if (!rate('form:' . $info['ip'],10,600)) fail('잠시 후 다시 시도해 주세요.',429);
     $utm = []; foreach (['utm_source','utm_medium','utm_campaign','utm_content','utm_term'] as $key) $utm[$key] = mb_substr(preg_replace('/[\x00-\x1f<>]/u','',(string)($v[$key] ?? '')),0,80);
     $payload = ['name'=>$name,'age'=>$age,'phone'=>$phone,'symptoms'=>array_values(array_unique($symptoms)), 'notes'=>'', 'consent'=>true, 'sensitive_consent'=>($v['sensitive_consent']??false)===true, 'consent_version'=>$c['version'], 'retention_days'=>(int)$c['retention'], 'utm'=>$utm];
-    $sql = 'INSERT OR IGNORE INTO leads(request_id,payload,phone_hash,name_hash,last4_hash,source,campaign,country,language,device,browser,is_demo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
-    $db=db();$db->beginTransaction();
+    $packed=@inet_pton((string)$info['ip']);
+    $identity=fingerprint('lead-phone:'.(DEMO?'demo':'production').':'.$phone);
+    $ipHash=$packed===false?'':fingerprint('lead-submit-ip:'.inet_ntop($packed));
+    $db=db();$timestamp=now();$created=false;
+    // Acquire the SQLite write lock before lookup so concurrent submissions cannot split a phone user.
+    $db->exec('BEGIN IMMEDIATE');
     try {
-        $insert=$db->prepare($sql);$insert->execute([$request,seal($payload),fingerprint($phone),fingerprint($name),fingerprint(substr($phone,-4)),$utm['utm_source']?:'direct',$utm['utm_campaign'],$info['country'],$info['language'],$info['device'],$info['browser'],DEMO?1:0,now(),now()]);
-        if($insert->rowCount()>0)recordVisit(true,$info,$utm['utm_source']?:'direct');
-        $db->commit();
-    } catch(Throwable $e) { if($db->inTransaction())$db->rollBack();throw $e; }
+        if($accepted=acceptedLeadRequest($request)){$db->exec('COMMIT');return $accepted;}
+        $existing=false;
+        $s=$db->prepare('SELECT id FROM leads WHERE phone_hash=? AND is_demo=? ORDER BY (dedup_key=?) DESC,(deleted_at IS NOT NULL),id LIMIT 1');$s->execute([fingerprint($phone),DEMO?1:0,$identity]);$existing=$s->fetchColumn();
+        if($existing!==false) {
+            $id=(int)$existing;
+            // Preserve original consent/retention, personal details, follow-up status and notes.
+            // A fresh genuine submit restores an archived contact rather than creating a second copy.
+            $db->prepare('UPDATE leads SET dedup_key=?,submit_count=submit_count+1,last_submitted_at=?,updated_at=?,deleted_at=NULL WHERE id=?')->execute([$identity,$timestamp,$timestamp,$id]);
+        } else {
+            $sql='INSERT INTO leads(request_id,payload,phone_hash,name_hash,last4_hash,source,campaign,country,language,device,browser,is_demo,created_at,updated_at,dedup_key,submit_count,last_submitted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)';
+            $db->prepare($sql)->execute([$request,seal($payload),fingerprint($phone),fingerprint($name),fingerprint(substr($phone,-4)),$utm['utm_source']?:'direct',$utm['utm_campaign'],$info['country'],$info['language'],$info['device'],$info['browser'],DEMO?1:0,$timestamp,$timestamp,$identity,$timestamp]);
+            $id=(int)$db->lastInsertId();$created=true;
+        }
+        $db->prepare('INSERT INTO lead_requests(request_id,lead_id,is_new,created_at,ip_hash,name_hash) VALUES (?,?,?,?,?,?)')->execute([$request,$id,$created?1:0,$timestamp,$ipHash,fingerprint($name)]);
+        // These count distinct successful submissions; lead/customer totals remain deduplicated.
+        recordVisit(true,$info,$utm['utm_source']?:'direct');
+        $db->exec('COMMIT');
+    } catch(Throwable $e) { $db->exec('ROLLBACK');throw $e; }
     return ['ok'=>true,'message'=>'접수가 완료되었습니다.'];
 }
 function csrfMeta(): string { startAdmin(); return '<meta name="csrf-token" content="'.h($_SESSION['csrf']).'">'; }

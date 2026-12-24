@@ -1,0 +1,18 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync('public/assets/admin.js','utf8');
+const begin=src.indexOf('// Lead merge UI helpers:'),end=src.indexOf('// End lead merge UI helpers.');
+const ctx=vm.createContext({num:x=>String(x)});vm.runInContext(src.slice(begin,end),ctx);
+const call=s=>vm.runInContext(s,ctx);
+assert.equal(call('leadRepeatBadge({submit_count:1})'),'');
+assert.match(call('leadRepeatBadge({submit_count:5})'),/重复提交 · 5 次/);
+assert.equal(call('leadSourceBadges({submit_ip_count:1,submit_name_count:1})'),'');
+assert.match(call('leadSourceBadges({submit_ip_count:3,submit_name_count:2})'),/多 IP 提交 · 3 个 IP.*姓名有变化/);
+assert.equal(call('leadSubmitCount({})'),1);assert.equal(call('leadSubmitCount({submit_count:"<img>"})'),1);
+const elements={};for(const s of ['#app','#nav-count','#breadcrumb','#lead-table','#drawer-root'])elements[s]={innerHTML:'',textContent:''};elements['[name="csrf-token"]']={content:'test-csrf'};elements['#logout']={addEventListener(){}};elements['.close-drawer']={focus(){}};
+const callbacks={};const document={body:{dataset:{entry:'/office',demo:'0'}},querySelector:s=>{assert(elements[s],s);return elements[s];},querySelectorAll:()=>[],addEventListener:(type,fn)=>callbacks[type]=fn};
+const first={id:1,name:'<unsafe>',phone:'01000001111',age:37,status:'contacted',source:'direct',submit_count:5,submit_ip_count:3,submit_name_count:2,created_at:'2026-12-20 10:00:00',first_submitted_at:'2026-12-20 10:00:00',last_submitted_at:'2026-12-24 12:00:00',is_demo:0};
+const second={...first,id:2,name:'正常用户',phone:'01000002222',status:'new',submit_count:1,submit_ip_count:1,submit_name_count:1};
+const fetch=async url=>({ok:true,status:200,json:async()=>url.includes('action=dashboard')?{counts:{pending:1}}:url.includes('action=leads')?{items:[first,second],count:2,page:1,pages:1}:{item:{...first,country:'KR',language:'ko',device:'mobile',browser:'Chrome',symptoms:[],notes:'KEEP FOLLOWUP',previous_followups:[{id:9,status:'contacted',notes:'<old note>',updated_at:'2026-12-20'}]}}});
+const full=src.replace("let view='overview'","let view='leads'");
+vm.runInNewContext(full,{document,fetch,Intl,URLSearchParams,location:{origin:'http://fixture'},setTimeout,clearTimeout,console});
+(async()=>{await new Promise(setImmediate);const html=elements['#lead-table'].innerHTML;assert(html.includes('重复提交 · 5 次'));assert(html.includes('多 IP 提交 · 3 个 IP'));assert(html.includes('姓名有变化'));assert(html.includes('已联系'));assert(html.includes('共 2 位用户'));assert(html.includes('&lt;unsafe&gt;')&&!html.includes('<unsafe>'));const normal=html.split('<tr>')[3];assert(normal.includes('01000002222')&&!normal.includes('repeat-badge')&&!normal.includes('multi-ip-badge'));await callbacks.click({target:{closest:()=>({dataset:{detail:'1'}})}});const detail=elements['#drawer-root'].innerHTML;for(const text of ['累计提交','已知提交 IP','首次提交','最近提交','同手机号合并为一位用户','历史跟进','KEEP FOLLOWUP','&lt;old note&gt;'])assert(detail.includes(text),text);console.log('PASS rendered UI: repeat/multi-IP/name badges separate from follow-up status; two phones render two users; normal user untagged; detail history/times; HTML escaped');})().catch(e=>{console.error(e);process.exitCode=1;});
