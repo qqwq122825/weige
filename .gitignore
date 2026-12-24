@@ -6,3 +6,7 @@
 
 /对方落地页源代码.txt
 *.tar.gz
+
+# Temporary transaction copies are not maintained alongside Git history.
+/.codex-artifacts/
+/wg-pixel-*/

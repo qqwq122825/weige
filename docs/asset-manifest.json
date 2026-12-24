@@ -1,0 +1,294 @@
+[
+  {
+    "id": 1,
+    "url": "https://cdn.daisies.top/images/2026/06/23/1-112202070680928268 (3).gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "10ed84a1ff99555bbac1c42a30221ab5392fb822e679a8a976b6607b5d6e16be",
+    "bytes": 25916,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 2,
+    "url": "https://cdn.daisies.top/images/2026/11/17/11月17日.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "17e22751b751dac9ee5b990cc3a25ba5a3b42ed3be505ff65b44ebe9a8bbdd6c",
+    "bytes": 15889305,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 3,
+    "url": "https://cdn.daisies.top/images/2026/12/10/1-3415820.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "3b700fcb48ea35e3d9d49e53acea9ed7a72dba92fda9810ce74cbaf845a5db08",
+    "bytes": 105806,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 4,
+    "url": "https://cdn.daisies.top/images/2026/12/10/03(1).jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "d564dc4d4db4080121f3dc5a00db3faacf9c4874d3d656d076255f369fbd006d",
+    "bytes": 961402,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 5,
+    "url": "https://cdn.daisies.top/202605061/291553262164.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "ea66248a0926ef134dbb351c8c57c1c768fdfc0e127531c7101474ed332b23a3",
+    "bytes": 6210983,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 6,
+    "url": "https://cdn.daisies.top/202605061/291554056092.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "9b54683b7193b1cc272cc006fc2257a0f523ec36f3a20fb46487fb717ae62f0d",
+    "bytes": 2519831,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 7,
+    "url": "https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语 (3).jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "3ff6318e38532c8b50085172a9447a5bf939b86b6b8076b41ecd79a24acec37e",
+    "bytes": 929198,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 8,
+    "url": "https://cdn.daisies.top/202605061/291555322500.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "0dc55ca31416ac0ca106f85a85a4992b09fc9cab5d5a39aec594fa21f823e19c",
+    "bytes": 4163540,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 9,
+    "url": "https://cdn.daisies.top/202605061/291557549200.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "640ac77ebec3bc46bb7063464951aa32e7f73c34d7718f67f544fb5b3a59ec2b",
+    "bytes": 3215204,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 10,
+    "url": "https://cdn.daisies.top/202605061/291558582101.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "d1f3bf8e74a61651759c6ace7decfe6871aa16d7a07650cff955c25d2ce03a9a",
+    "bytes": 2117337,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 11,
+    "url": "https://cdn.daisies.top/202605061/291559062570.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "493dc29bac01453fee71ff77a4dff0d19a4161bc66698bc3cd78891edbffb0e6",
+    "bytes": 97131,
+    "status": "included_non_explicit",
+    "local": "/assets/reference/anatomy.jpg",
+    "alt": "일반 해부학 참고 이미지 · 제품 효능의 근거가 아닙니다"
+  },
+  {
+    "id": 12,
+    "url": "https://cdn.daisies.top/202605061/291559508102.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "3c9c2244822e478babe93d398d821ac7b5e9d316ac74efc0961b32b53310797a",
+    "bytes": 4625753,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 13,
+    "url": "https://cdn1.daisies.top/202605162/17-95711706856030220.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "1a93e2d070cb27ad6597e90e806719e4452f92fe6b12f2721e0a183519ddc109",
+    "bytes": 314715,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 14,
+    "url": "https://cdn.daisies.top/202605061/291600541950.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "e244f4dc5a2eacbbda52758fe2af4fadf48a66c40ec2e576c5df57b1746e4810",
+    "bytes": 1255645,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 15,
+    "url": "https://cdn.daisies.top/202605061/291601083546.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "bb457086c6d0295546c4720af7355fe8f55ca9a9e5c0807e025d9e601e8b6bde",
+    "bytes": 3013975,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 16,
+    "url": "https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语19.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "82289aa05bd3657f8207623cb4c3edaa1d58fe85d45aade461f2cfdd8affe5eb",
+    "bytes": 637756,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 17,
+    "url": "https://cdn.daisies.top/202605061/291602488468.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "1a7764525d83e1332bb72a841ddc0d6aae397ad8e34b0e44336dedfa133c74a7",
+    "bytes": 2797462,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 18,
+    "url": "https://cdn.daisies.top/202605061/291603088130.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "23f55bdbdb1d0fa4df30c1bcd53f89400489c3e38b92e6d34bdbef1d4e709c82",
+    "bytes": 2167491,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 19,
+    "url": "https://cdn.daisies.top/202605061/291603257818.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "cd79b8dec144f35fe216219344c3850769d0c3a0f9031df926a804e5961dca7b",
+    "bytes": 3499371,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 20,
+    "url": "https://cdn1.daisies.top/202605162/3-95705849191727116.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "49d67107ef3b5d53683cf8d38281b2af15e76022bd6d4c3da625f41327599671",
+    "bytes": 173622,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 21,
+    "url": "https://cdn.daisies.top/202605061/291604007243.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "30deee7c26eea4a40a783e99eb40267804ef01c3615aa31dc1fcdfcd4f543f11",
+    "bytes": 4782689,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 22,
+    "url": "https://cdn1.daisies.top/202605162/5(1)-180655464831254540.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "962bb36d9740d1701bb8d857964b670b77edfc4f0499fcbcf4df43dae768bdf5",
+    "bytes": 468462,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 23,
+    "url": "https://cdn.daisies.top/202605061/291604417012.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "56d6352ca0ffaf4c003b890a492857f76983173109e7532ef40a8fbc940cecdc",
+    "bytes": 3472192,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 24,
+    "url": "https://cdn.daisies.top/202605061/291605121440.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "d774fb61b190f6a4ff4a90ecefb28d51e0a74b9389faac4d6f899bbf2a59c771",
+    "bytes": 2084110,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 25,
+    "url": "https://cdn.daisies.top/images/2026/12/10/翻译韩国韩语 2.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "feac7e71bd207a71304078ae5b8c495dac8f9a56258b985e585df5cf2e2d645d",
+    "bytes": 1203300,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 26,
+    "url": "https://cdn.daisies.top/202605061/291606295833.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "bb6269a651d601ccc049b695af20fa0299177464cc2969b395b64a10b0dbf237",
+    "bytes": 3320683,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 27,
+    "url": "https://cdn.daisies.top/202605061/291607482023.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "98eb8324356a0cc6be246daeef16823fd238a0e942a0a6b2215cd000d4a29375",
+    "bytes": 1459618,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 28,
+    "url": "https://cdn.daisies.top/images/2026/12/10/01(1).jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "59a3700345aed5aee85c9e63c73d28e34f4c44908f34c81bb28f691185cfcd5d",
+    "bytes": 770234,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 29,
+    "url": "https://cdn.daisies.top/202605061/291608224652.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "969afc6166de4e2c12f781b60a16eb91ada6728fdcca60449a537136e4fdc8bd",
+    "bytes": 3627465,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 30,
+    "url": "https://cdn.daisies.top/202605061/291608422796.gif",
+    "exit": 0,
+    "error": "",
+    "sha256": "62d912d88610bf10c3cfaba7dd62ed72ef51941e2e091120a3b679c8be87aad4",
+    "bytes": 1343306,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  },
+  {
+    "id": 31,
+    "url": "https://cdn1.daisies.top/202605162/a4d8c50f-9cb7-4480-941d-88b0f18c666b-96550621309566988.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "f08f8eaba85bf4f60153c2219a22bd5f2a517c787a062464a631d17043e03ec9",
+    "bytes": 34954,
+    "status": "included_non_explicit",
+    "local": "/assets/reference/landscape.jpg",
+    "alt": "상담 안내 이미지"
+  },
+  {
+    "id": 32,
+    "url": "https://cdn1.daisies.top/202605162/0dcc9b6ebe7595dfbd30c25c4f28522d_1700620319636878741-96594625531215884.jpg",
+    "exit": 0,
+    "error": "",
+    "sha256": "cb0586b01ddabc153fff65c520dadf96f5dcd8c96b05194d7c6c5ef2fbb7bd2e",
+    "bytes": 126886,
+    "status": "excluded_explicit_or_unverified_promotional_claims"
+  }
+]
